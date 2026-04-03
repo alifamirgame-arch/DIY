@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STE 5GSC-250 Indoor Planning Tool</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@600;700&family=Exo+2:wght@300;400;600&display=swap');
+:root{--bg:#06090f;--panel:#0c1220;--panel2:#111b2e;--border:#1e3a5f;--accent:#00d4ff;--accent2:#00ff9d;--accent3:#ff6b35;--warn:#ffcc00;--text:#c8dff5;--dim:#4a6a8a;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+.logo{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--accent);letter-spacing:2px;text-shadow:0 0 10px rgba(0,212,255,.4);white-space:nowrap}
+.logo b{color:var(--warn)} .logo s{color:var(--accent2)}
+.sub{font-size:9px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+.hstats{margin-left:auto;display:flex;gap:16px}
+.hstat .l{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.hstat .v{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--accent)}
+.main{display:flex;flex:1;overflow:hidden}
+.lp{width:238px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.sec{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dim);padding:8px 12px 4px;border-bottom:1px solid var(--border)}
+.tbtn{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;border:none;background:transparent;color:var(--text);width:100%;text-align:left;font-family:'Exo 2',sans-serif;font-size:12px;transition:all .15s;border-bottom:1px solid rgba(30,58,95,.3)}
+.tbtn:hover{background:var(--panel2);color:var(--accent)}
+.tbtn.active{background:rgba(0,212,255,.07);color:var(--accent);border-left:2px solid var(--accent)}
+.ti{font-size:13px;width:17px;text-align:center}
+.picker{padding:7px 12px;border-bottom:1px solid var(--border);background:rgba(0,212,255,.03)}
+.pt{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.pbtn{background:var(--bg);border:1px solid var(--border);color:var(--dim);font-family:'Exo 2',sans-serif;font-size:9px;padding:5px 3px;border-radius:3px;cursor:pointer;text-align:center;line-height:1.4;transition:all .15s;width:100%}
+.pbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pbtn.on{border-color:var(--accent2);color:var(--accent2);background:rgba(0,255,157,.07)}
+.pg{padding:7px 12px;border-bottom:1px solid rgba(30,58,95,.4)}
+.pl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;display:flex;justify-content:space-between}
+.pv{color:var(--accent);font-family:'Share Tech Mono',monospace}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;background:var(--border);border-radius:2px;outline:none;cursor:pointer;margin:2px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 5px var(--accent);cursor:pointer}
+select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 6px;font-family:'Exo 2',sans-serif;font-size:11px;border-radius:3px;outline:none;margin-top:2px}
+select:focus{border-color:var(--accent)}
+.abtn{margin:5px 12px;padding:7px 12px;border:1px solid var(--accent);background:rgba(0,212,255,.07);color:var(--accent);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .2s;width:calc(100% - 24px)}
+.abtn:hover{background:rgba(0,212,255,.18)}
+.abtn.g{border-color:var(--accent2);color:var(--accent2);background:rgba(0,255,157,.07)}
+.abtn.g:hover{background:rgba(0,255,157,.18)}
+.abtn.r{border-color:var(--accent3);color:var(--accent3);background:rgba(255,107,53,.07)}
+.abtn.y{border-color:var(--warn);color:var(--warn);background:rgba(255,204,0,.07)}
+.ca{flex:1;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;position:relative}
+.ctb{background:var(--panel);border-bottom:1px solid var(--border);padding:5px 12px;display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.cl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.mbtn{padding:3px 8px;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:9px;font-family:'Exo 2',sans-serif;cursor:pointer;border-radius:2px;transition:all .15s}
+.mbtn:hover{border-color:var(--accent);color:var(--accent)}
+.mbtn.on{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.09)}
+#cv{flex:1;cursor:crosshair;display:block}
+.rp{width:215px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.li{display:flex;align-items:center;gap:6px;padding:3px 12px;font-size:9px;color:var(--text)}
+.sw{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+.mr{display:flex;justify-content:space-between;align-items:center;padding:3px 12px;border-bottom:1px solid rgba(30,58,95,.2);font-size:9px}
+.mn{color:var(--dim)} .mv{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:9px}
+.mv.g{color:var(--accent2)} .mv.w{color:var(--warn)} .mv.b{color:var(--accent3)}
+.ci{padding:5px 12px;border-bottom:1px solid rgba(30,58,95,.35);font-size:9px;cursor:pointer;transition:background .1s}
+.ci:hover{background:var(--panel2)} .ci.sel{background:rgba(0,212,255,.06);border-left:2px solid var(--accent)}
+.cn{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent2)}
+.cd{color:var(--dim);margin-top:1px;font-size:8px}
+.sb{background:var(--panel);border-top:1px solid var(--border);padding:4px 12px;display:flex;align-items:center;gap:16px;font-size:9px;color:var(--dim);font-family:'Share Tech Mono',monospace;flex-shrink:0}
+.sm{color:var(--accent)}
+#tip{position:fixed;background:rgba(10,16,28,.97);border:1px solid var(--accent);color:var(--text);padding:5px 9px;font-size:9px;font-family:'Share Tech Mono',monospace;border-radius:3px;pointer-events:none;display:none;z-index:999;white-space:nowrap;line-height:1.7}
+#inst{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--dim);pointer-events:none;z-index:5}
+#inst .bi{font-size:34px;margin-bottom:8px;opacity:.25} #inst .ms{font-size:11px;opacity:.45;line-height:1.9}
+::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-track{background:var(--panel)} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+#props{padding:8px 12px;font-size:9px;color:var(--dim);line-height:1.6}
+.del-btn{width:100%;padding:5px;border:1px solid var(--accent3);background:rgba(255,107,53,.07);color:var(--accent3);border-radius:3px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;margin-top:5px}
+.mat-row{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:4px 0}
+.mpb{background:var(--bg);border:1px solid var(--border);color:var(--dim);font-family:'Exo 2',sans-serif;font-size:9px;padding:4px 2px;border-radius:3px;cursor:pointer;text-align:center;line-height:1.4;width:100%;transition:all .15s}
+.mpb:hover{border-color:var(--accent);color:var(--accent)} .mpb.on{border-color:var(--accent2);color:var(--accent2);background:rgba(0,255,157,.06)}
+.prop-row{display:flex;align-items:center;gap:4px;margin:3px 0}
+.prop-row input[type=range]{flex:1;margin:0}
+.prop-val{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent);width:30px;text-align:right}
+.badge{display:inline-block;background:rgba(0,212,255,.09);border:1px solid rgba(0,212,255,.25);color:var(--accent);font-family:'Share Tech Mono',monospace;font-size:8px;padding:1px 4px;border-radius:2px;margin:1px 2px 1px 12px}
+/* throughput heatmap colours */
+.tput-legend{display:flex;flex-direction:column;gap:1px;padding:4px 12px}
+.tl-row{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--text)}
+.tl-sw{width:12px;height:10px;border-radius:1px;flex-shrink:0}
+#ruler-h,#ruler-v{background:var(--panel);flex-shrink:0}
+#ruler-v{width:20px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo"><b>STE</b> <span style="color:var(--warn)">5GSC-250</span> Indoor Planning Tool</div>
+    <div class="sub">WINNER II Path Loss &middot; Real MCS Thresholds &middot; DL/UL &middot; Throughput Heatmap</div>
+  </div>
+  <div class="hstats">
+    <div class="hstat"><div class="l">Coverage</div><div class="v" id="h-cov">0%</div></div>
+    <div class="hstat"><div class="l">Cells</div><div class="v" id="h-cells">0</div></div>
+    <div class="hstat"><div class="l">Avg RSRP</div><div class="v" id="h-rsrp">&#x2014;</div></div>
+    <div class="hstat"><div class="l">Avg DL Tput</div><div class="v" id="h-tput">&#x2014;</div></div>
+    <div class="hstat"><div class="l">EIRP</div><div class="v" id="h-eirp">36 dBm</div></div>
+    <button onclick="showHelp()" style="margin-left:12px;padding:5px 14px;border:1px solid var(--accent);background:rgba(0,212,255,0.1);color:var(--accent);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;border-radius:3px;cursor:pointer">&#x3F; HELP</button>
+  </div>
+</header>
+
+<div class="main">
+<!-- LEFT -->
+<div class="lp">
+  <div class="sec">Draw Mode</div>
+  <button class="tbtn active" id="btn-wall"     onclick="setTool('wall')">    <span class="ti">&#x1F9F1;</span> Draw Wall</button>
+  <div id="pk-wall" class="picker">
+    <div class="pt">Wall Material</div>
+    <div class="pgrid">
+      <button class="pbtn on" id="pm-concrete"  onclick="selMat(this,'concrete')" >Concrete<br><span style="font-size:8px;opacity:.6">-15 dB</span></button>
+      <button class="pbtn"    id="pm-brick"     onclick="selMat(this,'brick')"    >Brick<br><span style="font-size:8px;opacity:.6">-12 dB</span></button>
+      <button class="pbtn"    id="pm-drywall"   onclick="selMat(this,'drywall')"  >Drywall<br><span style="font-size:8px;opacity:.6">-5 dB</span></button>
+      <button class="pbtn"    id="pm-glass"     onclick="selMat(this,'glass')"    >Glass<br><span style="font-size:8px;opacity:.6">-3 dB</span></button>
+      <button class="pbtn"    id="pm-light"     onclick="selMat(this,'light')"    >Light Wall<br><span style="font-size:8px;opacity:.6">-5 dB</span></button>
+      <button class="pbtn"    id="pm-heavy"     onclick="selMat(this,'heavy')"    >Heavy Wall<br><span style="font-size:8px;opacity:.6">-12 dB</span></button>
+    </div>
+  </div>
+  <button class="tbtn" id="btn-door"     onclick="setTool('door')">    <span class="ti">&#x1F6AA;</span> Door / Window</button>
+  <div id="pk-door" class="picker" style="display:none">
+    <div style="font-size:9px;color:var(--accent);opacity:.8">Reduces wall loss ~7dB where they cross</div>
+  </div>
+  <button class="tbtn" id="btn-cell"     onclick="setTool('cell')">    <span class="ti">&#x1F4E1;</span> Place 5GSC-250</button>
+  <button class="tbtn" id="btn-obstacle" onclick="setTool('obstacle')"><span class="ti">&#x1F4E6;</span> Add Obstacle</button>
+  <div id="pk-obs" class="picker" style="display:none">
+    <div class="pt">Obstacle Type</div>
+    <div class="pgrid">
+      <button class="pbtn on" id="ob-server"    onclick="selObs(this,'server')"   >Server Rack<br><span style="font-size:8px;opacity:.6">-15 dB</span></button>
+      <button class="pbtn"    id="ob-cabinet"   onclick="selObs(this,'cabinet')"  >Metal Cabinet<br><span style="font-size:8px;opacity:.6">-12 dB</span></button>
+      <button class="pbtn"    id="ob-furniture" onclick="selObs(this,'furniture')">Furniture<br><span style="font-size:8px;opacity:.6">-5 dB</span></button>
+      <button class="pbtn"    id="ob-elevator"  onclick="selObs(this,'elevator')" >Elevator Shaft<br><span style="font-size:8px;opacity:.6">-30 dB</span></button>
+      <button class="pbtn"    id="ob-pillar"    onclick="selObs(this,'pillar')"   >Conc. Pillar<br><span style="font-size:8px;opacity:.6">-18 dB</span></button>
+      <button class="pbtn"    id="ob-partition" onclick="selObs(this,'partition')">Office Partition<br><span style="font-size:8px;opacity:.6">-4 dB</span></button>
+    </div>
+  </div>
+  <button class="tbtn" id="btn-select"   onclick="setTool('select')">  <span class="ti">&#x2316;</span> Select / Edit</button>
+
+  <div class="sec">Antenna &mdash; 5GSC-250</div>
+  <div style="padding:3px 0 1px">
+    <span class="badge">3.6 GHz n78</span><span class="badge">EIRP 36dBm</span><span class="badge">7dBi</span><span class="badge">8-port</span>
+  </div>
+  <canvas id="pat" width="206" height="100" style="display:block;margin:4px auto"></canvas>
+
+  <div class="sec">5G NR Band</div>
+  <div class="pg">
+    <div class="pl">NR Band <span class="pv" id="v-band">n78</span></div>
+    <select id="sel-band" onchange="setBand(this.value)">
+      <option value="n48">n48 &mdash; 3500 MHz (CBRS)</option>
+      <option value="n77">n77 &mdash; 3700 MHz TDD</option>
+      <option value="n78" selected>n78 &mdash; 3600 MHz TDD &#x2713;</option>
+    </select>
+  </div>
+  <div class="pg">
+    <div class="pl">Channel BW <span class="pv" id="v-bw">100 MHz</span></div>
+    <select id="sel-bw" onchange="setBW(this.value)">
+      <option value="10">10 MHz</option><option value="20">20 MHz</option>
+      <option value="40">40 MHz</option><option value="60">60 MHz</option>
+      <option value="80">80 MHz</option><option value="100" selected>100 MHz</option>
+    </select>
+  </div>
+
+  <div class="sec">Link Budget Parameters</div>
+  <div class="pg">
+    <div class="pl">Tx Power/port <span class="pv" id="v-pwr">23 dBm</span></div>
+    <input type="range" min="0" max="23" value="23" oninput="A.rf.pwr=+this.value;document.getElementById('v-pwr').textContent=this.value+' dBm';A.ok=false;updEIRP()">
+  </div>
+  <div class="pg">
+    <div class="pl">Cable Loss <span class="pv" id="v-cable">0 dB</span></div>
+    <input type="range" min="0" max="5" value="0" step="0.5" oninput="A.rf.cable=+this.value;document.getElementById('v-cable').textContent=this.value+' dB';A.ok=false;updEIRP()">
+  </div>
+  <div class="pg">
+    <div class="pl">Channel Scenario</div>
+    <select id="sel-scenario" onchange="A.rf.scenario=this.value;A.ok=false">
+      <option value="nlos_rtr">NLOS Room-to-Room</option>
+      <option value="nlos_ctr">NLOS Corridor-to-Room</option>
+      <option value="los">LOS</option>
+    </select>
+  </div>
+  <div class="pg">
+    <div class="pl">Fade Margin <span class="pv" id="v-fade">10.3 dB</span></div>
+    <select id="sel-fade" onchange="setFade(this.value)">
+      <option value="10.3" selected>90% reliability (10.3dB)</option>
+      <option value="8.3">85% reliability (8.3dB)</option>
+      <option value="6.7">80% reliability (6.7dB)</option>
+      <option value="0">No fade margin (0dB)</option>
+    </select>
+  </div>
+  <div class="pg">
+    <div class="pl">Interf. Margin <span class="pv" id="v-im">0 dB</span></div>
+    <select id="sel-im" onchange="A.rf.im=+this.value;document.getElementById('v-im').textContent=this.value+' dB';A.ok=false">
+      <option value="0" selected>No margin (licensed)</option>
+      <option value="3">Low (3 dB)</option>
+      <option value="5">Medium (5 dB)</option>
+      <option value="10">High (10 dB)</option>
+    </select>
+  </div>
+  <div class="pg">
+    <div class="pl">MIMO Mode</div>
+    <select id="sel-mimo" onchange="A.rf.mimo=this.value;A.ok=false">
+      <option value="4x4" selected>4x4 MIMO (DL)</option>
+      <option value="2x2">2x2 MIMO (DL)</option>
+      <option value="siso">SISO</option>
+    </select>
+  </div>
+  <div class="pg">
+    <div class="pl">TDD Frame <span class="pv" id="v-tdd">70% DL</span></div>
+    <select id="sel-tdd" onchange="setTDD(this.value)">
+      <option value="DDDSUUDDDD" selected>DDDSUUDDDD &mdash; 70% DL (default)</option>
+      <option value="DDSSUUDDDD">DDSSUUDDDD &mdash; 60% DL</option>
+      <option value="DDDSUUUUDD">DDDSUUUUDD &mdash; 50% DL / 40% UL</option>
+      <option value="DDDSU">DDDSU &mdash; 60% DL short frame</option>
+    </select>
+    <div style="font-size:8px;color:var(--dim);margin-top:3px" id="tdd-info">DL: 70%  UL: 20%  Guard: 10%</div>
+  </div>
+  <div class="pg">
+    <div class="pl">Ceiling Height <span class="pv" id="v-h">3.0 m</span></div>
+    <input type="range" min="2" max="10" value="3" step="0.5" oninput="A.rf.h=+this.value;document.getElementById('v-h').textContent=(+this.value).toFixed(1)+' m';A.ok=false">
+  </div>
+  <div class="pg">
+    <div class="pl">Floor Scale <span class="pv" id="v-scale">1px=5cm (22x26m)</span></div>
+    <select id="sel-scale" onchange="setScale(this.value)">
+      <option value="0.02">1px = 2 cm  (~9m x 10m)</option>
+      <option value="0.05" selected>1px = 5 cm  (~22m x 26m)</option>
+      <option value="0.1">1px = 10 cm  (~45m x 52m)</option>
+      <option value="0.2">1px = 20 cm  (~90m x 104m)</option>
+      <option value="0.5">1px = 50 cm  (~224m x 260m)</option>
+    </select>
+  </div>
+
+  <div class="sec">Floor Plan Import</div>
+  <!-- Upload -->
+  <div style="padding:7px 12px;border-bottom:1px solid rgba(30,58,95,.3)">
+    <div style="font-size:9px;color:var(--dim);margin-bottom:5px">Upload image (PNG/JPG) or PDF floor plan as background guide</div>
+    <label style="display:block;padding:7px;border:1px dashed var(--border);border-radius:3px;cursor:pointer;text-align:center;font-size:9px;color:var(--accent);transition:all .15s" id="upload-lbl" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+      &#x1F4C2; Click to upload floor plan
+      <input type="file" id="fp-upload" accept="image/*,.pdf" style="display:none" onchange="loadFloorPlan(this)">
+    </label>
+  </div>
+  <!-- Overlay controls — hidden until image loaded -->
+  <div id="fp-controls" style="display:none;padding:6px 12px;border-bottom:1px solid rgba(30,58,95,.3)">
+    <div style="font-size:9px;color:var(--accent2);margin-bottom:4px;font-family:'Share Tech Mono',monospace" id="fp-name">no file</div>
+    <div class="pl" style="margin-bottom:2px">Opacity <span class="pv" id="v-fpo">40%</span></div>
+    <input type="range" min="0" max="100" value="40" oninput="setFPOpacity(this.value)" style="margin-bottom:6px">
+    <div class="pl" style="margin-bottom:2px">Scale <span class="pv" id="v-fps">1.00×</span></div>
+    <input type="range" min="0.2" max="3.0" value="1.0" step="0.05" oninput="setFPScale(this.value)" style="margin-bottom:4px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:4px">
+      <button class="pbtn" onclick="moveFP(-10,0)">&#x2190; Left</button>
+      <button class="pbtn" onclick="moveFP(10,0)">Right &#x2192;</button>
+      <button class="pbtn" onclick="moveFP(0,-10)">&#x2191; Up</button>
+      <button class="pbtn" onclick="moveFP(0,10)">Down &#x2193;</button>
+    </div>
+    <button class="abtn" style="margin:2px 0;font-size:10px" onclick="calibrateFP()">&#x1F4CF; Set Scale (2-point)</button>
+    <button class="abtn g" style="margin:2px 0;font-size:10px" id="btn-ai-detect" onclick="aiDetectWalls()">&#x1F916; AI Detect Walls</button>
+    <button class="abtn r" style="margin:2px 0;font-size:10px" onclick="clearFP()">&#x2715; Remove Floor Plan</button>
+  </div>
+
+  <div class="sec">Actions</div>
+  <button class="abtn g compute-btn" style="margin-top:8px;padding:10px 12px;font-size:13px" onclick="compute()">&#x25B6;&#xFE0F; COMPUTE COVERAGE</button>
+  <button class="abtn" id="btn-cov" onclick="togCov()">&#x25D1; Hide Coverage</button>
+  <div style="height:4px;border-bottom:1px solid var(--border)"></div>
+  <button class="abtn" onclick="loadTpl()">&#x2B07; Load Sample Office</button>
+  <button class="abtn" onclick="exportRpt()">&#x1F4C4; Export Report</button>
+  <button class="abtn r" onclick="clearAll()">&#x2715; Clear All</button>
+  <div style="height:8px"></div>
+</div>
+
+<!-- CANVAS -->
+<div class="ca">
+  <div class="ctb">
+    <button class="mbtn compute-btn" style="border-color:var(--accent2);color:var(--accent2);font-weight:700;padding:3px 12px" onclick="compute()">&#x25B6; COMPUTE</button>
+    <button class="mbtn on" id="tb-cov" onclick="togCovTb()" style="margin-left:2px">COV ON</button>
+    <span style="width:1px;background:var(--border);height:16px;margin:0 4px;display:inline-block"></span>
+    <span class="cl">View:</span>
+    <button class="mbtn on" id="vw-rsrp"    onclick="setView('rsrp')">DL RSRP</button>
+    <button class="mbtn"    id="vw-tput"    onclick="setView('tput')">DL Tput</button>
+    <button class="mbtn"    id="vw-ul"      onclick="setView('ul')">UL RSRP</button>
+    <button class="mbtn"    id="vw-floor"   onclick="setView('floor')">Floor Only</button>
+    <div style="margin-left:auto;display:flex;gap:5px;align-items:center">
+      <span class="cl">Grid:</span>
+      <button class="mbtn on" id="tog-grid" onclick="togGrid()">ON</button>
+      <span class="cl" style="margin-left:4px">BG:</span>
+      <button class="mbtn on" id="tog-bg" onclick="togBG()" title="Toggle background dark/white">Dark</button>
+      <span class="cl" style="margin-left:4px">Smooth:</span>
+      <button class="mbtn on" id="tog-smooth" onclick="togSmooth()">ON</button>
+    </div>
+  </div>
+
+  <!-- Ruler + canvas wrapper -->
+  <div style="display:flex;flex:1;overflow:hidden;position:relative">
+    <!-- Corner cell -->
+    <div id="ruler-corner" style="width:20px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);border-bottom:1px solid var(--border);font-size:7px;color:var(--dim);display:flex;align-items:center;justify-content:center;font-family:Share Tech Mono,monospace">m</div>
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <!-- Top horizontal ruler -->
+      <canvas id="ruler-h" height="20" style="display:block;flex-shrink:0;border-bottom:1px solid var(--border)"></canvas>
+      <!-- Main canvas -->
+      <div style="position:relative;flex:1">
+        <canvas id="cv"></canvas>
+        <!-- Progress bar -->
+        <div id="prog-bar" style="display:none;position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:260px;background:rgba(12,18,32,0.95);border:1px solid var(--accent);border-radius:4px;padding:10px 14px;z-index:10">
+          <div style="font-size:10px;color:var(--accent);font-family:'Share Tech Mono',monospace;margin-bottom:6px" id="prog-txt">Computing... 0%</div>
+          <div style="background:var(--border);border-radius:2px;height:4px;width:100%">
+            <div id="prog-fill" style="background:var(--accent2);height:4px;border-radius:2px;width:0%;transition:width 0.1s"></div>
+          </div>
+        </div>
+        <div id="inst"><div class="bi">&#x1F4E1;</div><div class="ms">Load sample office or draw walls<br>Place <b style="color:var(--accent2)">5GSC-250</b> cells<br>Click <b style="color:var(--accent)">&#x25B6; Compute Coverage</b> to simulate<br><span style="font-size:10px;color:var(--accent)">Uses real WINNER II path loss + link budget</span></div></div>
+        <!-- Mouse crosshair ruler lines -->
+        <div id="ruler-cross-v" style="display:none;position:absolute;top:0;bottom:0;width:1px;background:rgba(0,212,255,0.4);pointer-events:none;z-index:4"></div>
+        <div id="ruler-cross-h" style="display:none;position:absolute;left:0;right:0;height:1px;background:rgba(0,212,255,0.4);pointer-events:none;z-index:4"></div>
+      </div>
+    </div>
+    <!-- Left vertical ruler -->
+    <canvas id="ruler-v" width="20" style="position:absolute;left:20px;top:20px;bottom:0;display:block;border-right:1px solid var(--border)"></canvas>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="rp">
+  <div class="sec">Wall Legend</div>
+  <div class="li"><div class="sw" style="background:#6a7a8a"></div>Concrete (-15 dB)</div>
+  <div class="li"><div class="sw" style="background:#9B8355"></div>Brick / Heavy (-12 dB)</div>
+  <div class="li"><div class="sw" style="background:#b0c4d8"></div>Drywall / Light (-5 dB)</div>
+  <div class="li"><div class="sw" style="background:#44ccee"></div>Glass (-3 dB)</div>
+  <div class="li"><div class="sw" style="background:rgba(0,212,255,.4);border:1px dashed #00d4ff"></div>Door / Window (-7 dB reduction)</div>
+
+  <div class="sec">RSRP Legend</div>
+  <div style="padding:6px 12px 8px">
+    <div style="height:12px;border-radius:3px;background:linear-gradient(to right,rgb(220,20,20),rgb(255,80,0),rgb(255,165,0),rgb(220,220,0),rgb(30,180,30),rgb(0,80,200));margin-bottom:6px;border:1px solid rgba(255,255,255,0.08)"></div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(220,20,20);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(255,80,80);width:52px">&ge; -84 dBm</span>
+      <span style="font-size:9px;color:var(--dim)">Excellent &bull; CQI15 &bull; 256QAM</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(255,80,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(255,120,0);width:52px">-84 to -93</span>
+      <span style="font-size:9px;color:var(--dim)">Very Good &bull; CQI14</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(255,165,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(255,190,0);width:52px">-93 to -99</span>
+      <span style="font-size:9px;color:var(--dim)">Good &bull; CQI13-12</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(220,220,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(220,220,0);width:52px">-99 to -103</span>
+      <span style="font-size:9px;color:var(--dim)">Fair &bull; CQI11</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(30,180,30);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(60,200,60);width:52px">-103 to -107</span>
+      <span style="font-size:9px;color:var(--dim)">Poor &bull; CQI9 min</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(0,80,200);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(80,140,255);width:52px">&lt; -107 dBm</span>
+      <span style="font-size:9px;color:var(--dim)">Very Poor &bull; marginal</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div style="width:10px;height:10px;border-radius:2px;background:transparent;border:1px dashed var(--dim);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);width:52px">No colour</span>
+      <span style="font-size:9px;color:var(--dim)">No Service (blank)</span>
+    </div>
+  </div>
+
+  <div class="sec">DL Throughput Legend</div>
+  <div style="padding:6px 12px 8px">
+    <div style="height:12px;border-radius:3px;background:linear-gradient(to right,rgb(220,20,20),rgb(255,60,0),rgb(255,130,0),rgb(230,200,0),rgb(180,220,0),rgb(60,200,0),rgb(0,160,80),rgb(0,100,200),rgb(0,40,180));margin-bottom:6px;border:1px solid rgba(255,255,255,0.08)"></div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(220,20,20);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(255,80,80);width:64px">1432 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI15 &bull; 256QAM &bull; &ge;-84 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(255,60,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(255,120,0);width:64px">1216 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI14 &bull; 256QAM &bull; &ge;-93 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(255,130,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(255,165,0);width:64px">1125 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI13 &bull; 256QAM &bull; &ge;-95 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(230,200,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(230,210,0);width:64px">1023 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI13 &bull; 64QAM &bull; &ge;-97 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(180,220,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(180,220,0);width:64px">931 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI12 &bull; 64QAM &bull; &ge;-99 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(60,200,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(80,210,0);width:64px">842 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI11 &bull; 64QAM &bull; &ge;-101 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(0,160,80);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(0,180,100);width:64px">730 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI10 &bull; 64QAM &bull; &ge;-104 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(0,100,200);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(80,140,255);width:64px">643 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI9 &bull; 16QAM &bull; &ge;-107 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(0,40,180);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(60,80,200);width:64px">570 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">CQI8 &bull; 16QAM &bull; &ge;-109 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div style="width:10px;height:10px;border-radius:2px;background:transparent;border:1px dashed var(--dim);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);width:64px">0 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">No Service (blank)</span>
+    </div>
+  </div>
+
+  <div class="sec">UL Throughput Legend</div>
+  <div style="padding:6px 12px 8px">
+    <div style="height:12px;border-radius:3px;background:linear-gradient(to right,rgb(220,20,20),rgb(255,60,0),rgb(255,130,0),rgb(230,200,0),rgb(60,200,0),rgb(0,160,80),rgb(0,100,200));margin-bottom:6px;border:1px solid rgba(255,255,255,0.08)"></div>
+    <div style="font-size:8px;color:var(--dim);margin-bottom:5px;font-style:italic">UL 2x2 MIMO, 100MHz &bull; Excel: max 217Mbps<br>* = extrapolated below -95dBm (16QAM/QPSK)</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(220,20,20);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(255,80,80);width:64px">217 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">256QAM &bull; &ge;-88 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(255,130,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(255,165,0);width:64px">171 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">256QAM &bull; &ge;-90 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(60,200,0);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(80,210,0);width:64px">136 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">64QAM &bull; &ge;-93 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(0,100,200);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(80,140,255);width:64px">112 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">64QAM &bull; &ge;-95 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(0,60,180);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(60,100,220);width:64px">80 Mbps *</span>
+      <span style="font-size:9px;color:var(--dim)">16QAM &bull; &ge;-97 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(20,20,150);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(80,80,200);width:64px">50 Mbps *</span>
+      <span style="font-size:9px;color:var(--dim)">QPSK &bull; &ge;-100 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+      <div style="width:10px;height:10px;border-radius:2px;background:rgb(40,0,130);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgb(100,50,200);width:64px">15 Mbps *</span>
+      <span style="font-size:9px;color:var(--dim)">QPSK &bull; &ge;-106 dBm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div style="width:10px;height:10px;border-radius:2px;background:transparent;border:1px dashed var(--dim);flex-shrink:0"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);width:64px">0 Mbps</span>
+      <span style="font-size:9px;color:var(--dim)">No Service (blank)</span>
+    </div>
+  </div>
+
+  <div class="sec">Coverage Metrics</div>
+  <div class="mr"><span class="mn">Band / BW</span><span class="mv" id="m-band">n78/100MHz</span></div>
+  <div class="mr"><span class="mn">TDD Frame</span><span class="mv" id="m-tdd">DDDSUUDDDD 70%DL</span></div>
+  <div class="mr"><span class="mn">EIRP (4T)</span><span class="mv g" id="m-eirp">36.0 dBm</span></div>
+  <div class="mr"><span class="mn">Path Loss Model</span><span class="mv" id="m-pl">WINNER II NLOS</span></div>
+  <div class="mr"><span class="mn">Fade Margin</span><span class="mv" id="m-fade">10.3 dB</span></div>
+  <div class="mr"><span class="mn">Coverage %</span><span class="mv g" id="m-pct">&#x2014;</span></div>
+  <div class="mr"><span class="mn">Avg RSRP</span><span class="mv" id="m-rsrp">&#x2014;</span></div>
+  <div class="mr"><span class="mn">Avg DL Tput</span><span class="mv g" id="m-tput">&#x2014;</span></div>
+  <div class="mr"><span class="mn">Peak DL Tput</span><span class="mv g" id="m-tpeak">&#x2014;</span></div>
+  <div class="mr"><span class="mn">Excellent %</span><span class="mv g" id="m-exc">&#x2014;</span></div>
+  <div class="mr"><span class="mn">Dead Zone %</span><span class="mv b" id="m-dead">&#x2014;</span></div>
+  <div class="mr"><span class="mn">MAPL (CQI15)</span><span class="mv" id="m-mapl">&#x2014;</span></div>
+
+  <div class="sec">Properties</div>
+  <div id="props"><span style="opacity:.4">Select a wall, door,<br>obstacle or cell to edit</span></div>
+
+  <div class="sec">Placed Cells</div>
+  <div id="cell-list"></div>
+
+  <div class="sec">Link Budget Source</div>
+  <div style="padding:6px 12px;font-size:8px;color:var(--dim);line-height:1.8">
+    &bull; WINNER II NLOS Room-to-Room<br>
+    &bull; A=20, B=46.4, C=20 @ 3.6GHz<br>
+    &bull; Light wall: 5dB &bull; Heavy: 12dB<br>
+    &bull; Fade margin: 10.3dB (90% cell edge)<br>
+    &bull; EIRP: 36dBm (23dBm + 7dBi + 4T)<br>
+    &bull; DL 4x4 MIMO: up to 1432 Mbps<br>
+    &bull; UL 2x2 MIMO: up to 217 Mbps<br>
+    &bull; TDD: DDDSUUDDDD = 70%DL/20%UL
+  </div>
+</div>
+</div>
+
+<div class="sb">
+  <span class="sm" id="sb-mode">MODE: DRAW WALL</span>
+  <span id="sb-pos">X:0.0m Y:0.0m</span>
+  <span id="sb-info">Select material then click+drag</span>
+  <span style="margin-left:auto">WINNER II &middot; n78 3.6GHz &middot; EIRP 36dBm &middot; <span id="sb-scale">1px=5cm</span></span>
+</div>
+<div id="tip"></div>
+
+<!-- HELP MODAL -->
+<div id="help-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);z-index:2000;overflow-y:auto">
+  <div style="max-width:780px;margin:30px auto 40px;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:0 0 24px 0">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border);background:var(--panel2);border-radius:6px 6px 0 0">
+      <div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--accent);letter-spacing:2px">STE 5GSC-250 — USER GUIDE</div>
+        <div style="font-size:10px;color:var(--dim);margin-top:2px">Indoor 5G Small Cell Coverage Planning Tool</div>
+      </div>
+      <button onclick="hideHelp()" style="background:rgba(255,107,53,0.1);border:1px solid var(--accent3);color:var(--accent3);padding:6px 14px;border-radius:3px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700">&#x2715; CLOSE</button>
+    </div>
+
+    <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+
+      <!-- QUICK START -->
+      <div style="grid-column:1/-1;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);border-radius:4px;padding:14px 18px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--accent2);letter-spacing:1px;margin-bottom:10px">&#x26A1; QUICK START — 5 STEPS</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center">
+          <div style="background:var(--panel2);border-radius:4px;padding:10px 6px">
+            <div style="font-size:18px;margin-bottom:4px">&#x1F9F1;</div>
+            <div style="font-size:10px;color:var(--accent);font-weight:700;margin-bottom:3px">1. Draw Walls</div>
+            <div style="font-size:9px;color:var(--dim)">Select material, click+drag to draw floor plan walls</div>
+          </div>
+          <div style="background:var(--panel2);border-radius:4px;padding:10px 6px">
+            <div style="font-size:18px;margin-bottom:4px">&#x1F6AA;</div>
+            <div style="font-size:10px;color:var(--accent);font-weight:700;margin-bottom:3px">2. Add Doors</div>
+            <div style="font-size:9px;color:var(--dim)">Mark openings to model reduced wall loss</div>
+          </div>
+          <div style="background:var(--panel2);border-radius:4px;padding:10px 6px">
+            <div style="font-size:18px;margin-bottom:4px">&#x1F4E1;</div>
+            <div style="font-size:10px;color:var(--accent);font-weight:700;margin-bottom:3px">3. Place Cells</div>
+            <div style="font-size:9px;color:var(--dim)">Click on ceiling positions for 5GSC-250 nodes</div>
+          </div>
+          <div style="background:var(--panel2);border-radius:4px;padding:10px 6px">
+            <div style="font-size:18px;margin-bottom:4px">&#x25B6;&#xFE0F;</div>
+            <div style="font-size:10px;color:var(--accent2);font-weight:700;margin-bottom:3px">4. Compute</div>
+            <div style="font-size:9px;color:var(--dim)">Run WINNER II RF simulation with your link budget</div>
+          </div>
+          <div style="background:var(--panel2);border-radius:4px;padding:10px 6px">
+            <div style="font-size:18px;margin-bottom:4px">&#x1F4CA;</div>
+            <div style="font-size:10px;color:var(--accent);font-weight:700;margin-bottom:3px">5. Analyse</div>
+            <div style="font-size:9px;color:var(--dim)">Switch RSRP / DL Tput / UL views, export report</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRAW MODE TOOLS -->
+      <div style="background:var(--panel2);border-radius:4px;padding:14px 16px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:1px;margin-bottom:10px">&#x1F58C; DRAW MODE TOOLS</div>
+        <table style="width:100%;border-collapse:collapse;font-size:9px">
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 6px;color:var(--accent);font-weight:700;white-space:nowrap">&#x1F9F1; Draw Wall</td>
+            <td style="padding:5px 6px;color:var(--dim)">Click and drag to draw a wall segment. Select material first — each material applies a different RF loss per WINNER II model.</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 6px;color:var(--accent);font-weight:700;white-space:nowrap">&#x1F6AA; Door/Window</td>
+            <td style="padding:5px 6px;color:var(--dim)">Click and drag over a wall opening. Reduces wall penetration loss by ~7 dB where it crosses a wall.</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 6px;color:var(--accent);font-weight:700;white-space:nowrap">&#x1F4E1; Place 5GSC-250</td>
+            <td style="padding:5px 6px;color:var(--dim)">Single click to place a ceiling-mounted small cell. Position represents the point directly below the unit on the floor plan.</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 6px;color:var(--accent);font-weight:700;white-space:nowrap">&#x1F4E6; Add Obstacle</td>
+            <td style="padding:5px 6px;color:var(--dim)">Click and drag to place an indoor obstacle (server rack, cabinet, pillar etc). Each type applies a specific RF attenuation.</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 6px;color:var(--accent);font-weight:700;white-space:nowrap">&#x2316; Select/Edit</td>
+            <td style="padding:5px 6px;color:var(--dim)">Click any element to select and open its Properties panel. <b style="color:var(--text)">Drag</b> cells to reposition. <b style="color:var(--text)">Double-click</b> or press <b style="color:var(--text)">Del</b> to delete.</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- WALL MATERIALS -->
+      <div style="background:var(--panel2);border-radius:4px;padding:14px 16px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:1px;margin-bottom:10px">&#x1F9F1; WALL MATERIALS</div>
+        <table style="width:100%;border-collapse:collapse;font-size:9px">
+          <tr style="color:var(--dim);border-bottom:1px solid var(--border)">
+            <td style="padding:3px 6px;font-weight:700">Material</td><td style="padding:3px 6px;font-weight:700">Loss</td><td style="padding:3px 6px;font-weight:700">Use for</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:#6a7a8a">&#x25A0;</span> Concrete</td><td style="padding:4px 6px;color:var(--accent3)">-15 dB</td><td style="padding:4px 6px;color:var(--dim)">Structural columns, core walls, lift shafts</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:#9B8355">&#x25A0;</span> Brick</td><td style="padding:4px 6px;color:var(--accent3)">-12 dB</td><td style="padding:4px 6px;color:var(--dim)">Brick partitions, older buildings</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:#b0c4d8">&#x25A0;</span> Drywall</td><td style="padding:4px 6px;color:var(--warn)">-5 dB</td><td style="padding:4px 6px;color:var(--dim)">Modern office partitions, plasterboard</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:#44ccee">&#x25A0;</span> Glass</td><td style="padding:4px 6px;color:var(--accent2)">-3 dB</td><td style="padding:4px 6px;color:var(--dim)">Glass walls, floor-to-ceiling windows</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:#b0c4d8">&#x25A0;</span> Light Wall</td><td style="padding:4px 6px;color:var(--warn)">-5 dB</td><td style="padding:4px 6px;color:var(--dim)">WINNER II light wall standard</td></tr>
+          <tr><td style="padding:4px 6px"><span style="color:#9B8355">&#x25A0;</span> Heavy Wall</td><td style="padding:4px 6px;color:var(--accent3)">-12 dB</td><td style="padding:4px 6px;color:var(--dim)">WINNER II heavy wall standard</td></tr>
+        </table>
+      </div>
+
+      <!-- RF PARAMETERS -->
+      <div style="background:var(--panel2);border-radius:4px;padding:14px 16px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:1px;margin-bottom:10px">&#x1F4F6; RF PARAMETERS</div>
+        <table style="width:100%;border-collapse:collapse;font-size:9px">
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Tx Power</td>
+            <td style="padding:4px 6px;color:var(--dim)">Transmit power per antenna port. Default: <b style="color:var(--text)">23 dBm</b> (max per spec). Do not exceed 23 dBm for the 5GSC-250.</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Cable Loss</td>
+            <td style="padding:4px 6px;color:var(--dim)">RF feeder cable loss. Set to <b style="color:var(--text)">0 dB</b> for the 5GSC-250 — radio and antenna are integrated.</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Channel Scenario</td>
+            <td style="padding:4px 6px;color:var(--dim)"><b style="color:var(--text)">NLOS R-t-R:</b> rooms separated by walls (default). <b style="color:var(--text)">NLOS C-t-R:</b> corridor to room. <b style="color:var(--text)">LOS:</b> open space, no walls.</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Fade Margin</td>
+            <td style="padding:4px 6px;color:var(--dim)">Safety buffer for signal variation. <b style="color:var(--text)">10.3 dB = 90% cell-edge reliability</b> (recommended). Higher = more conservative.</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Interf. Margin</td>
+            <td style="padding:4px 6px;color:var(--dim)">Extra budget for interference. <b style="color:var(--text)">0 dB for licensed spectrum</b> (n48/n77/n78). Increase only for shared/CBRS deployments.</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">MIMO Mode</td>
+            <td style="padding:4px 6px;color:var(--dim)">UE capability determines actual mode. <b style="color:var(--text)">4x4</b> = premium phones/CPE. <b style="color:var(--text)">2x2</b> = mid-range. <b style="color:var(--text)">SISO</b> = IoT/worst-case.</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">TDD Frame</td>
+            <td style="padding:4px 6px;color:var(--dim)"><b style="color:var(--text)">DDDSUUDDDD</b> = 70% DL / 20% UL (default). Change for upload-heavy deployments (video surveillance, conferencing).</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- VIEW MODES -->
+      <div style="background:var(--panel2);border-radius:4px;padding:14px 16px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:1px;margin-bottom:10px">&#x1F5FA; VIEW MODES &amp; HEATMAP</div>
+        <table style="width:100%;border-collapse:collapse;font-size:9px">
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">RSRP</td>
+            <td style="padding:4px 6px;color:var(--dim)">Reference Signal Received Power — signal strength at each point. Key metric for 5G NR coverage. Target: &ge; -107 dBm (CQI9 minimum).</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">DL Tput</td>
+            <td style="padding:4px 6px;color:var(--dim)">Downlink throughput heatmap in Mbps. Based on real MCS table from link budget. Affected by RSRP, BW, MIMO mode and TDD frame ratio.</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">UL RSRP</td>
+            <td style="padding:4px 6px;color:var(--dim)">Uplink signal strength at the gNB. UE transmits at 23 dBm with no antenna gain. UL range is typically shorter than DL.</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Floor Only</td>
+            <td style="padding:4px 6px;color:var(--dim)">Hides the heatmap overlay. Useful for editing the floor plan without visual clutter.</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)">
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">COV ON/OFF</td>
+            <td style="padding:4px 6px;color:var(--dim)">Toggles the coverage heatmap overlay without clearing computation results. Quickly compare floor plan vs coverage.</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Blank areas</td>
+            <td style="padding:4px 6px;color:var(--dim)">Transparent / no colour = No Service (RSRP &lt; -107 dBm). Place additional cells to fill dead zones.</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- RSRP COLOUR GUIDE -->
+      <div style="background:var(--panel2);border-radius:4px;padding:14px 16px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:1px;margin-bottom:10px">&#x1F7E9; RSRP COLOUR GUIDE</div>
+        <div style="margin-bottom:8px">
+          <div style="height:16px;border-radius:3px;background:linear-gradient(to right,rgb(220,20,20),rgb(255,80,0),rgb(255,165,0),rgb(220,220,0),rgb(30,180,30),rgb(0,80,200));border:1px solid rgba(255,255,255,0.1)"></div>
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--dim);font-family:Share Tech Mono,monospace;margin-top:2px">
+            <span style="color:#ff5050">-84 dBm</span><span>-90</span><span>-95</span><span>-99</span><span>-103</span><span style="color:#5090ff">-107 dBm</span>
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:9px">
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:rgb(220,20,20)">&#x25A0;</span> <b style="color:var(--text)">-84 dBm</b></td><td style="padding:4px 6px;color:var(--dim)">CQI15 &bull; 256QAM &bull; Excellent — optimal placement zone</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:rgb(255,80,0)">&#x25A0;</span> <b style="color:var(--text)">-90 dBm</b></td><td style="padding:4px 6px;color:var(--dim)">CQI14 &bull; 256QAM &bull; Very good user experience</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:rgb(255,165,0)">&#x25A0;</span> <b style="color:var(--text)">-95 dBm</b></td><td style="padding:4px 6px;color:var(--dim)">CQI13 &bull; 64QAM &bull; Good — usable with good data rate</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:rgb(220,220,0)">&#x25A0;</span> <b style="color:var(--text)">-99 dBm</b></td><td style="padding:4px 6px;color:var(--dim)">CQI12 &bull; 64QAM &bull; Fair — minor weakness, reduced rates</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:rgb(30,180,30)">&#x25A0;</span> <b style="color:var(--text)">-103 dBm</b></td><td style="padding:4px 6px;color:var(--dim)">CQI11 &bull; 64QAM &bull; Poor — intermittent, marginal quality</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px"><span style="color:rgb(0,80,200)">&#x25A0;</span> <b style="color:var(--text)">-107 dBm</b></td><td style="padding:4px 6px;color:var(--dim)">CQI9 &bull; Min service &bull; Unreliable — cell edge</td></tr>
+          <tr><td style="padding:4px 6px"><span style="color:var(--dim)">&#x25A1;</span> <b style="color:var(--text)">No colour</b></td><td style="padding:4px 6px;color:var(--dim)">Below -107 dBm &bull; No service — add more cells</td></tr>
+        </table>
+      </div>
+
+      <!-- METRICS PANEL -->
+      <div style="background:var(--panel2);border-radius:4px;padding:14px 16px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:1px;margin-bottom:10px">&#x1F4CA; COVERAGE METRICS EXPLAINED</div>
+        <table style="width:100%;border-collapse:collapse;font-size:9px">
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Coverage %</td><td style="padding:4px 6px;color:var(--dim)">% of canvas area with RSRP &ge; -116 dBm (min usable signal). Target: &gt; 95% for enterprise.</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Avg RSRP</td><td style="padding:4px 6px;color:var(--dim)">Average signal strength across all covered areas. Target: &ge; -97 dBm for good user experience.</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Avg DL Tput</td><td style="padding:4px 6px;color:var(--dim)">Average downlink throughput across covered area. Reflects real MCS table from PC-400i link budget.</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Peak DL Tput</td><td style="padding:4px 6px;color:var(--dim)">Maximum achievable DL throughput — occurs closest to each cell in best conditions.</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Excellent %</td><td style="padding:4px 6px;color:var(--dim)">% of area with RSRP &ge; -84 dBm (CQI15 / 256QAM). High-throughput zone.</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">Dead Zone %</td><td style="padding:4px 6px;color:var(--dim)">% of area with no usable signal. Should be &lt; 5% for a well-designed indoor deployment.</td></tr>
+          <tr><td style="padding:4px 6px;color:var(--accent);font-weight:700;white-space:nowrap">MAPL</td><td style="padding:4px 6px;color:var(--dim)">Maximum Allowable Path Loss at CQI15. Higher MAPL = larger coverage range. Decreases with cable loss, fade margin and interference margin.</td></tr>
+        </table>
+      </div>
+
+      <!-- OBSTACLES -->
+      <div style="background:var(--panel2);border-radius:4px;padding:14px 16px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:1px;margin-bottom:10px">&#x1F4E6; INDOOR OBSTACLES</div>
+        <table style="width:100%;border-collapse:collapse;font-size:9px">
+          <tr style="color:var(--dim);border-bottom:1px solid var(--border)"><td style="padding:3px 6px;font-weight:700">Type</td><td style="padding:3px 6px;font-weight:700">Loss</td><td style="padding:3px 6px;font-weight:700">Typical use</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:#c0392b">Server Rack</td><td style="padding:4px 6px;color:var(--accent3)">-15 dB</td><td style="padding:4px 6px;color:var(--dim)">IT rooms, data centres</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:#7f8c8d">Metal Cabinet</td><td style="padding:4px 6px;color:var(--accent3)">-12 dB</td><td style="padding:4px 6px;color:var(--dim)">Filing cabinets, electrical panels</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:#a0522d">Furniture</td><td style="padding:4px 6px;color:var(--warn)">-5 dB</td><td style="padding:4px 6px;color:var(--dim)">Desks, shelving, soft furnishings</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:#2c3e50">Elevator Shaft</td><td style="padding:4px 6px;color:var(--accent3)">-30 dB</td><td style="padding:4px 6px;color:var(--dim)">Lift core — nearly opaque to RF</td></tr>
+          <tr style="border-bottom:1px solid rgba(30,58,95,.4)"><td style="padding:4px 6px;color:#6a7a8a">Conc. Pillar</td><td style="padding:4px 6px;color:var(--accent3)">-18 dB</td><td style="padding:4px 6px;color:var(--dim)">Structural concrete columns</td></tr>
+          <tr><td style="padding:4px 6px;color:#8e44ad">Office Partition</td><td style="padding:4px 6px;color:var(--accent2)">-4 dB</td><td style="padding:4px 6px;color:var(--dim)">Fabric screens, low partitions</td></tr>
+        </table>
+      </div>
+
+      <!-- PATH LOSS MODEL -->
+      <div style="background:var(--panel2);border-radius:4px;padding:14px 16px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--warn);letter-spacing:1px;margin-bottom:10px">&#x1F4D0; PATH LOSS MODEL</div>
+        <div style="font-size:9px;color:var(--dim);line-height:1.8">
+          <div style="color:var(--accent);font-weight:700;margin-bottom:4px">WINNER II NLOS Room-to-Room (3GPP TR 38.901)</div>
+          <div style="background:var(--bg);border:1px solid var(--border);padding:8px 10px;border-radius:3px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent2);margin-bottom:8px">PL = 20&middot;log&#x2081;&#x2080;(d) + 46.4 + 20&middot;log&#x2081;&#x2080;(f_GHz) + X&middot;n_walls</div>
+          <div><b style="color:var(--text)">d</b> = 3D distance (m) &bull; <b style="color:var(--text)">f</b> = 3.6 GHz &bull; <b style="color:var(--text)">X</b> = wall loss &bull; <b style="color:var(--text)">n</b> = wall count</div>
+          <div style="margin-top:6px">At 3.6 GHz: PL = 20&middot;log&#x2081;&#x2080;(d) + 57.5 + wall_loss</div>
+          <div style="margin-top:6px"><b style="color:var(--text)">EIRP per subcarrier = -5.15 dBm</b> (from link budget Excel — Tx power split across NR subcarriers)</div>
+          <div style="margin-top:4px">Source: <span style="color:var(--accent)">PC-400i_Link_budgets_24oct2025.xlsx</span></div>
+        </div>
+      </div>
+
+      <!-- TIPS & BEST PRACTICES -->
+      <div style="grid-column:1/-1;background:rgba(0,255,157,0.04);border:1px solid rgba(0,255,157,0.15);border-radius:4px;padding:14px 18px">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--accent2);letter-spacing:1px;margin-bottom:10px">&#x2714; PLANNING TIPS &amp; BEST PRACTICES</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:9px;color:var(--dim)">
+          <div>
+            <div style="color:var(--text);font-weight:700;margin-bottom:4px">Cell Placement</div>
+            &bull; Mount 5GSC-250 on ceiling at 3–4m height<br>
+            &bull; Peak beam ring shows optimal coverage circle<br>
+            &bull; Place at corridor intersections for best coverage<br>
+            &bull; Target 15–20m spacing in open offices<br>
+            &bull; Reduce spacing to 8–10m through heavy walls
+          </div>
+          <div>
+            <div style="color:var(--text);font-weight:700;margin-bottom:4px">Coverage Targets</div>
+            &bull; Enterprise minimum: RSRP &ge; -101 dBm<br>
+            &bull; Good experience: RSRP &ge; -97 dBm<br>
+            &bull; Dead zone target: &lt; 5% of floor area<br>
+            &bull; Use 90% fade margin for realistic results<br>
+            &bull; Run UL view — UL is often the bottleneck
+          </div>
+          <div>
+            <div style="color:var(--text);font-weight:700;margin-bottom:4px">Workflow</div>
+            &bull; Start with sample floor plan to learn the tool<br>
+            &bull; Draw outer walls first (concrete/heavy)<br>
+            &bull; Add internal partitions (drywall/light)<br>
+            &bull; Mark all door openings — they matter<br>
+            &bull; Use Select mode to fine-tune cell positions<br>
+            &bull; Export report for each design iteration
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end grid -->
+
+    <div style="text-align:center;padding:0 24px">
+      <button onclick="hideHelp()" style="padding:8px 32px;border:1px solid var(--accent);background:rgba(0,212,255,0.1);color:var(--accent);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;border-radius:3px;cursor:pointer">CLOSE HELP</button>
+    </div>
+  </div>
+</div>
+<!-- END HELP MODAL -->
+<!-- AI DETECT MODAL -->
+<div id="ai-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:3000;align-items:center;justify-content:center">
+  <div style="background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:24px;max-width:440px;width:90%;text-align:center">
+    <div style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px">&#x1F916; AI Wall Detection</div>
+    <!-- API key entry (shown first) -->
+    <div id="ai-key-section" style="margin-bottom:14px;text-align:left">
+      <div style="font-size:9px;color:var(--dim);margin-bottom:6px;line-height:1.6">Enter your Anthropic API key to use Claude Vision for wall detection.<br>Key is used only for this request and never stored.</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="ai-api-key" type="password" placeholder="sk-ant-api03-..." style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;font-family:'Share Tech Mono',monospace;font-size:10px;border-radius:3px;outline:none" oninput="var btn=document.getElementById('ai-run-btn');btn.disabled=this.value.length<10;btn.style.opacity=this.value.length>=10?'1':'0.5'">
+        <button id="ai-run-btn" disabled onclick="runAIDetect()" style="padding:6px 12px;border:1px solid var(--accent2);background:rgba(0,255,157,.08);color:var(--accent2);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;border-radius:3px;cursor:pointer;opacity:0.5" onmouseover="if(!this.disabled)this.style.opacity=1" onmouseout="if(!this.disabled)this.style.opacity=0.9">DETECT</button>
+      </div>
+      <div style="font-size:8px;color:var(--dim);margin-top:4px">Get your key at <span style="color:var(--accent)">console.anthropic.com</span></div>
+    </div>
+    <div id="ai-status" style="font-size:11px;color:var(--dim);margin-bottom:12px;line-height:1.7;display:none"></div>
+    <div id="ai-progress" style="background:var(--border);border-radius:2px;height:4px;margin-bottom:14px;display:none">
+      <div id="ai-prog-fill" style="background:var(--accent);height:4px;border-radius:2px;width:0%;transition:width 0.3s"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button id="ai-close-btn" style="display:none;padding:7px 24px;border:1px solid var(--accent2);background:rgba(0,255,157,.08);color:var(--accent2);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;border-radius:3px;cursor:pointer" onclick="closeAIModal()">DONE</button>
+      <button id="ai-cancel-btn" style="padding:7px 24px;border:1px solid var(--accent3);background:rgba(255,107,53,.08);color:var(--accent3);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;border-radius:3px;cursor:pointer" onclick="closeAIModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALIBRATION PANEL — docked, non-blocking so canvas stays clickable -->
+<div id="cal-modal" style="display:none;position:fixed;bottom:50px;left:50%;transform:translateX(-50%);background:rgba(10,16,28,0.97);border:1px solid var(--warn);border-radius:6px;padding:14px 18px;z-index:3000;min-width:340px;box-shadow:0 4px 24px rgba(0,0,0,0.6)">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+    <span style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--warn)">&#x1F4CF; Set Floor Plan Scale</span>
+    <span id="cal-status" style="font-size:9px;color:var(--accent);font-family:'Share Tech Mono',monospace;margin-left:4px">→ Click P1 on canvas</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <label style="font-size:9px;color:var(--dim);white-space:nowrap">Real distance:</label>
+    <input id="cal-dist" type="number" value="10" min="0.5" max="200" step="0.5" style="width:60px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 6px;font-family:'Share Tech Mono',monospace;font-size:10px;border-radius:3px">
+    <span style="font-size:9px;color:var(--dim)">m</span>
+    <button onclick="applyCalibration()" id="cal-apply" disabled style="padding:4px 10px;border:1px solid var(--accent2);background:rgba(0,255,157,.08);color:var(--accent2);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;border-radius:3px;cursor:pointer;opacity:0.4">APPLY</button>
+    <button onclick="cancelCalibration()" style="padding:4px 10px;border:1px solid var(--accent3);background:rgba(255,107,53,.08);color:var(--accent3);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;border-radius:3px;cursor:pointer">CANCEL</button>
+  </div>
+  <div style="font-size:8px;color:var(--dim);margin-top:6px">Click two points on the canvas that span a known real-world distance</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// ANTENNA PATTERN DATA — 5GSC-250 (Blinq PCW-400i measured)
+// ═══════════════════════════════════════════════════════════════════════════
+var PAT={"-179":[8.72,1.15],"-178":[8.73,0.97],"-177":[8.74,0.87],"-176":[8.75,0.82],"-175":[8.75,0.78],"-174":[8.74,0.73],"-173":[8.74,0.66],"-172":[8.72,0.56],"-171":[8.71,0.48],"-170":[8.68,0.44],"-169":[8.65,0.45],"-168":[8.63,0.5],"-167":[8.59,0.54],"-166":[8.55,0.48],"-165":[8.51,0.28],"-164":[8.48,-0.1],"-163":[8.43,-0.66],"-162":[8.39,-1.37],"-161":[8.34,-2.17],"-160":[8.29,-2.98],"-159":[8.25,-3.73],"-158":[8.19,-4.43],"-157":[8.14,-5.07],"-156":[8.1,-5.7],"-155":[8.05,-6.3],"-154":[8,-6.83],"-153":[7.95,-7.23],"-152":[7.9,-7.45],"-151":[7.85,-7.45],"-150":[7.8,-7.26],"-149":[7.76,-6.96],"-148":[7.71,-6.65],"-147":[7.67,-6.41],"-146":[7.63,-6.3],"-145":[7.58,-6.3],"-144":[7.54,-6.32],"-143":[7.5,-6.24],"-142":[7.46,-5.98],"-141":[7.42,-5.59],"-140":[7.37,-5.17],"-139":[7.34,-4.86],"-138":[7.31,-4.73],"-137":[7.26,-4.81],"-136":[7.23,-5.07],"-135":[7.2,-5.45],"-134":[7.17,-5.87],"-133":[7.15,-6.26],"-132":[7.12,-6.61],"-131":[7.11,-6.94],"-130":[7.09,-7.31],"-129":[7.08,-7.79],"-128":[7.07,-8.43],"-127":[7.07,-9.23],"-126":[7.07,-10.17],"-125":[7.09,-11.16],"-124":[7.1,-12.07],"-123":[7.12,-12.74],"-122":[7.15,-13.05],"-121":[7.18,-12.99],"-120":[7.22,-12.65],"-119":[7.26,-12.19],"-118":[7.31,-11.76],"-117":[7.36,-11.43],"-116":[7.42,-11.23],"-115":[7.47,-11.14],"-114":[7.53,-11.1],"-113":[7.59,-11.07],"-112":[7.65,-11.02],"-111":[7.72,-11],"-110":[7.77,-11.06],"-109":[7.84,-11.28],"-108":[7.9,-11.66],"-107":[7.96,-12.17],"-106":[8.02,-12.74],"-105":[8.08,-13.26],"-104":[8.14,-13.64],"-103":[8.19,-13.82],"-102":[8.25,-13.84],"-101":[8.3,-13.77],"-100":[8.35,-13.71],"-99":[8.4,-13.71],"-98":[8.44,-13.82],"-97":[8.49,-14.03],"-96":[8.53,-14.33],"-95":[8.57,-14.67],"-94":[8.6,-15.02],"-93":[8.63,-15.34],"-92":[8.66,-15.64],"-91":[8.68,-15.95],"-90":[8.71,-16.29],"-89":[8.72,-15.95],"-88":[8.73,-15.64],"-87":[8.74,-15.34],"-86":[8.75,-15.02],"-85":[8.75,-14.67],"-84":[8.74,-14.33],"-83":[8.74,-14.03],"-82":[8.72,-13.82],"-81":[8.71,-13.71],"-80":[8.68,-13.71],"-79":[8.65,-13.77],"-78":[8.63,-13.84],"-77":[8.59,-13.82],"-76":[8.55,-13.64],"-75":[8.51,-13.26],"-74":[8.48,-12.74],"-73":[8.43,-12.17],"-72":[8.39,-11.66],"-71":[8.34,-11.28],"-70":[8.29,-11.06],"-69":[8.25,-11],"-68":[8.19,-11.02],"-67":[8.14,-11.07],"-66":[8.1,-11.1],"-65":[8.05,-11.14],"-64":[8,-11.23],"-63":[7.95,-11.43],"-62":[7.9,-11.76],"-61":[7.85,-12.19],"-60":[7.8,-12.65],"-59":[7.76,-12.99],"-58":[7.71,-13.05],"-57":[7.67,-12.74],"-56":[7.63,-12.07],"-55":[7.58,-11.16],"-54":[7.54,-10.17],"-53":[7.5,-9.23],"-52":[7.46,-8.43],"-51":[7.42,-7.79],"-50":[7.37,-7.31],"-49":[7.34,-6.94],"-48":[7.31,-6.61],"-47":[7.26,-6.26],"-46":[7.23,-5.87],"-45":[7.2,-5.45],"-44":[7.17,-5.07],"-43":[7.15,-4.81],"-42":[7.12,-4.73],"-41":[7.11,-4.86],"-40":[7.09,-5.17],"-39":[7.08,-5.59],"-38":[7.07,-5.98],"-37":[7.07,-6.24],"-36":[7.07,-6.32],"-35":[7.09,-6.3],"-34":[7.1,-6.3],"-33":[7.12,-6.41],"-32":[7.15,-6.65],"-31":[7.18,-6.96],"-30":[7.22,-7.26],"-29":[7.26,-7.45],"-28":[7.31,-7.45],"-27":[7.36,-7.23],"-26":[7.42,-6.83],"-25":[7.47,-6.3],"-24":[7.53,-5.7],"-23":[7.59,-5.07],"-22":[7.65,-4.43],"-21":[7.72,-3.73],"-20":[7.77,-2.98],"-19":[7.84,-2.17],"-18":[7.9,-1.37],"-17":[7.96,-0.66],"-16":[8.02,-0.1],"-15":[8.08,0.28],"-14":[8.14,0.48],"-13":[8.19,0.54],"-12":[8.25,0.5],"-11":[8.3,0.45],"-10":[8.35,0.44],"-9":[8.4,0.48],"-8":[8.44,0.56],"-7":[8.49,0.66],"-6":[8.53,0.73],"-5":[8.57,0.78],"-4":[8.6,0.82],"-3":[8.63,0.87],"-2":[8.66,0.97],"-1":[8.68,1.15],"0":[8.71,1.41],"1":[8.72,1.75],"2":[8.73,2.11],"3":[8.74,2.46],"4":[8.75,2.76],"5":[8.75,2.99],"6":[8.74,3.15],"7":[8.74,3.25],"8":[8.72,3.32],"9":[8.71,3.37],"10":[8.68,3.44],"11":[8.65,3.51],"12":[8.63,3.6],"13":[8.59,3.69],"14":[8.55,3.8],"15":[8.51,3.9],"16":[8.48,4.02],"17":[8.43,4.15],"18":[8.39,4.29],"19":[8.34,4.45],"20":[8.29,4.6],"21":[8.25,4.75],"22":[8.19,4.89],"23":[8.14,5.02],"24":[8.1,5.14],"25":[8.05,5.26],"26":[8,5.39],"27":[7.95,5.54],"28":[7.9,5.69],"29":[7.85,5.85],"30":[7.8,6.01],"31":[7.76,6.15],"32":[7.71,6.27],"33":[7.67,6.39],"34":[7.63,6.51],"35":[7.58,6.64],"36":[7.54,6.8],"37":[7.5,7.0],"38":[7.46,7.24],"39":[7.42,7.51],"40":[7.37,7.79],"41":[7.34,8.07],"42":[7.31,8.32],"43":[7.26,8.52],"44":[7.23,8.67],"45":[7.2,8.74],"46":[7.17,8.75],"47":[7.15,8.69],"48":[7.12,8.56],"49":[7.11,8.38],"50":[7.09,8.16],"51":[7.08,7.91],"52":[7.07,7.68],"53":[7.07,7.46],"54":[7.07,7.28],"55":[7.09,7.16],"56":[7.1,7.1],"57":[7.12,7.1],"58":[7.15,7.13],"59":[7.18,7.2],"60":[7.22,7.27],"61":[7.26,7.34],"62":[7.31,7.38],"63":[7.36,7.37],"64":[7.42,7.31],"65":[7.47,7.18],"66":[7.53,6.96],"67":[7.59,6.66],"68":[7.65,6.26],"69":[7.72,5.81],"70":[7.77,5.34],"71":[7.84,4.88],"72":[7.9,4.46],"73":[7.96,4.07],"74":[8.02,3.69],"75":[8.08,3.3],"76":[8.14,2.88],"77":[8.19,2.45],"78":[8.25,2.0],"79":[8.3,1.52],"80":[8.35,1.01],"81":[8.4,0.49],"82":[8.44,0.0],"83":[8.49,-0.44],"84":[8.53,-0.83],"85":[8.57,-1.28],"86":[8.6,-1.9],"87":[8.63,-2.77],"88":[8.66,-3.79],"89":[8.68,-4.64],"90":[8.71,-4.84],"91":[8.72,-4.64],"92":[8.73,-3.79],"93":[8.74,-2.77],"94":[8.75,-1.9],"95":[8.75,-1.28],"96":[8.74,-0.83],"97":[8.74,-0.44],"98":[8.72,0.0],"99":[8.71,0.49],"100":[8.68,1.01],"101":[8.65,1.52],"102":[8.63,2.0],"103":[8.59,2.45],"104":[8.55,2.88],"105":[8.51,3.3],"106":[8.48,3.69],"107":[8.43,4.07],"108":[8.39,4.46],"109":[8.34,4.88],"110":[8.29,5.34],"111":[8.25,5.81],"112":[8.19,6.26],"113":[8.14,6.66],"114":[8.1,6.96],"115":[8.05,7.18],"116":[8.0,7.31],"117":[7.95,7.37],"118":[7.9,7.38],"119":[7.85,7.34],"120":[7.8,7.27],"121":[7.76,7.2],"122":[7.71,7.13],"123":[7.67,7.1],"124":[7.63,7.1],"125":[7.58,7.16],"126":[7.54,7.28],"127":[7.5,7.46],"128":[7.46,7.68],"129":[7.42,7.91],"130":[7.37,8.16],"131":[7.34,8.38],"132":[7.31,8.56],"133":[7.26,8.69],"134":[7.23,8.75],"135":[7.2,8.74],"136":[7.17,8.67],"137":[7.15,8.52],"138":[7.12,8.32],"139":[7.11,8.07],"140":[7.09,7.79],"141":[7.08,7.51],"142":[7.07,7.24],"143":[7.07,7.0],"144":[7.07,6.8],"145":[7.09,6.64],"146":[7.1,6.51],"147":[7.12,6.39],"148":[7.15,6.27],"149":[7.18,6.15],"150":[7.22,6.01],"151":[7.26,5.85],"152":[7.31,5.69],"153":[7.36,5.54],"154":[7.42,5.39],"155":[7.47,5.26],"156":[7.53,5.14],"157":[7.59,5.02],"158":[7.65,4.89],"159":[7.72,4.75],"160":[7.77,4.6],"161":[7.84,4.45],"162":[7.9,4.29],"163":[7.96,4.15],"164":[8.02,4.02],"165":[8.08,3.9],"166":[8.14,3.8],"167":[8.19,3.69],"168":[8.25,3.6],"169":[8.3,3.51],"170":[8.35,3.44],"171":[8.4,3.37],"172":[8.44,3.32],"173":[8.49,3.25],"174":[8.53,3.15],"175":[8.57,2.99],"176":[8.6,2.76],"177":[8.63,2.46],"178":[8.66,2.11],"179":[8.68,1.75],"180":[8.71,1.41]};
+
+function azGain(deg){var a=((deg%360)+360)%360;if(a>180)a-=360;var lo=Math.floor(a),hi=Math.ceil(a),f=a-lo;var gl=(PAT[String(lo)]||PAT["0"])[0],gh=(PAT[String(hi)]||PAT["0"])[0];return gl+f*(gh-gl);}
+function elGain(deg){var a=Math.max(-180,Math.min(180,deg));var lo=Math.floor(a),hi=Math.ceil(a),f=a-lo;var gl=(PAT[String(lo)]||PAT["0"])[1],gh=(PAT[String(hi)]||PAT["0"])[1];return gl+f*(gh-gl);}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LINK BUDGET DATA — from PC-400i_Link_budgets_24oct2025.xlsx
+// ═══════════════════════════════════════════════════════════════════════════
+
+// WINNER II path loss coefficients (NLOS Room-to-Room, 3.6GHz)
+// PL(dB) = A*log10(d_m) + B + C*log10(f_GHz) + X*n_walls
+var PL_PARAMS = {
+  nlos_rtr: {A:20, B:46.4, C:20, label:'NLOS Room-to-Room'},
+  nlos_ctr: {A:20, B:36.8, C:20, label:'NLOS Corridor-to-Room'},
+  los:      {A:20, B:46.4, C:20, label:'LOS'} // simplified LOS uses same coeff but no wall loss
+};
+var LIGHT_WALL_LOSS = 5;   // dB per wall (WINNER II)
+var HEAVY_WALL_LOSS = 12;  // dB per wall (WINNER II)
+var DOOR_REDUCTION  = 7;   // dB reduction per door crossing
+
+// DL MCS thresholds from link budget (4x4 MIMO, 100MHz BW)
+// Format: [rsrp_dBm, throughput_Mbps, modulation]
+var DL_MCS_100 = [
+  [-84,  1432, '256QAM'],
+  [-93,  1216, '256QAM'],
+  [-95,  1125, '256QAM'],
+  [-97,  1023, '64QAM'],
+  [-99,   931, '64QAM'],
+  [-101,  842, '64QAM'],
+  [-104,  730, '64QAM'],
+  [-107,  643, '16QAM'],
+  [-109,  570, '16QAM'],
+  [-111,  650, '16QAM'],
+  [-112,  730, '16QAM']
+];
+
+// MCS tables per BW — {bw: [[rsrp, tput], ...]} (DL 4x4 MIMO)
+var DL_MCS_BY_BW = {
+  10:  [[-90,111],[-97,110],[-98.5,100],[-100,93],[-102,88],[-103.5,78],[-106,68],[-108,64],[-110,59]],
+  20:  [[-88,245],[-95,245],[-98,213],[-100,201],[-102,187],[-104,175],[-106,162],[-107.5,140],[-110,122]],
+  40:  [[-92,567],[-98,541],[-100,489],[-101,463],[-103,427],[-105,388],[-106,353],[-107,318],[-109,263]],
+  60:  [[-89,764],[-94,751],[-97,735],[-99,710],[-101,656],[-103,621],[-105,554],[-107,469],[-109,399]],
+  80:  [[-86,962],[-94,838],[-96,810],[-98,780],[-100,750],[-102,715],[-105,658],[-107,576],[-108,510]],
+  100: [[-84,1432],[-93,1216],[-95,1125],[-97,1023],[-99,931],[-101,842],[-104,730],[-107,643],[-109,570]]
+};
+// UL MCS (2x2 MIMO, 100MHz)
+// UL MCS table — Excel values (-88 to -95dBm) + extrapolated lower MCS
+// Excel (verified MAPL ✓): -88=217, -89=190, -90=171, -91=160, -92=148, -93=136, -94=124, -95=112
+// Extrapolated below -95dBm using 3GPP NR spectral efficiency (16QAM/QPSK):
+// Real gNB can still decode to ~-106dBm at QPSK — prevents hard blank cutoff
+var UL_MCS_100 = [
+  [-88, 217],  // 256QAM — Excel verified
+  [-89, 190],  // 256QAM — Excel verified
+  [-90, 171],  // 256QAM — Excel verified
+  [-91, 160],  // 64QAM  — Excel verified
+  [-92, 148],  // 64QAM  — Excel verified
+  [-93, 136],  // 64QAM  — Excel verified
+  [-94, 124],  // 64QAM  — Excel verified
+  [-95, 112],  // 64QAM  — Excel verified
+  [-97,  80],  // 16QAM  — extrapolated
+  [-100, 50],  // QPSK   — extrapolated
+  [-103, 30],  // QPSK   — extrapolated
+  [-106, 15],  // QPSK   — extrapolated (near noise floor)
+];
+
+// DL sensitivity per CQI at 100MHz (for RSRP -> sensitivity mapping)
+// [CQI, sensitivity_dBm, MAPL_dB]
+var DL_SENS = [
+  [15,-93,77.5],[14,-95,79.5],[13,-97,81.5],[12,-99,83.5],[11,-101,85.5],
+  [10,-104,88.5],[9,-107,91.5],[8,-109,93.5],[7,-111,95.5],[6,-112,96.5],
+  [5,-114,98.5],[4,-116,100.5]
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════════════════════
+var GRID = 20;
+// Wall materials: colour, thickness, loss (dB), label
+var WMATS = {
+  concrete: {col:'#6a7a8a', thk:5, loss:15, label:'Concrete'},
+  brick:    {col:'#9B8355', thk:4, loss:12, label:'Brick'},
+  drywall:  {col:'#b0c4d8', thk:2, loss:5,  label:'Drywall'},
+  glass:    {col:'#44ccee', thk:2, loss:3,  label:'Glass'},
+  light:    {col:'#b0c4d8', thk:2, loss:5,  label:'Light Wall'},
+  heavy:    {col:'#9B8355', thk:4, loss:12, label:'Heavy Wall'}
+};
+var WCOL = {};var WTHK = {};
+Object.keys(WMATS).forEach(function(k){WCOL[k]=WMATS[k].col;WTHK[k]=WMATS[k].thk;});
+// Obstacle types: loss=RF attenuation, h=typical height in metres
+// Height used in 3D ray check — only apply loss if signal ray is below obstacle top
+var OBSTYPES = {
+  server:   {label:'Server Rack',     loss:15, h:2.1, col:'#c0392b', fill:'rgba(192,57,43,0.45)'},
+  cabinet:  {label:'Metal Cabinet',   loss:12, h:1.8, col:'#7f8c8d', fill:'rgba(127,140,141,0.45)'},
+  furniture:{label:'Furniture',       loss:5,  h:0.8, col:'#a0522d', fill:'rgba(139,90,43,0.45)'},
+  elevator: {label:'Elevator Shaft',  loss:30, h:9.9, col:'#2c3e50', fill:'rgba(44,62,80,0.70)'},
+  pillar:   {label:'Conc. Pillar',    loss:18, h:9.9, col:'#6a7a8a', fill:'rgba(100,120,138,0.60)'},
+  partition:{label:'Office Partition',loss:4,  h:1.5, col:'#8e44ad', fill:'rgba(142,68,173,0.40)'}
+};
+var BANDS = {n48:{freq:3.5},n77:{freq:3.7},n78:{freq:3.6}};
+
+// TDD frame configurations from Excel PC-400i parameters sheet
+// dl_ratio: fraction of slots used for downlink (affects actual throughput)
+var TDD_FRAMES = {
+  'DDDSUUDDDD': {dl:0.70, ul:0.20, guard:0.10, label:'70% DL / 20% UL'},
+  'DDSSUUDDDD': {dl:0.60, ul:0.20, guard:0.20, label:'60% DL / 20% UL'},
+  'DDDSUUUUDD': {dl:0.50, ul:0.40, guard:0.10, label:'50% DL / 40% UL'},
+  'DDDSU':      {dl:0.60, ul:0.20, guard:0.20, label:'60% DL / 20% UL (short)'}
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════════════════════════════
+var A = {
+  tool:'wall', view:'rsrp', showGrid:true, showBeam:true, showCov:true, showSmooth:true, bgWhite:false, isPreview:false,
+  scale:0.05, wallMat:'concrete', obsType:'server',
+  rf:{pwr:23, cable:0, h:3, scenario:'nlos_rtr', fade:10.3, im:0, mimo:'4x4', tdd:'DDDSUUDDDD', dlRatio:0.70, ulRatio:0.20, band:'n78', freq:3.6, bw:100},
+  walls:[], doors:[], obstacles:[], cells:[],
+  drawing:false, ds:null,
+  dlMap:null, ulMap:null, tputMap:null, ulTputMap:null, ok:false,
+  sel:null, selType:null, mouse:{x:0,y:0}
+};
+var drag = {on:false, cell:null, ox:0, oy:0, moved:false};
+var cellN = 1;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CANVAS
+// ═══════════════════════════════════════════════════════════════════════════
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d');
+
+// ── FLOOR PLAN OVERLAY STATE ─────────────────────────────────────────
+var FP = {
+  img: null,       // HTMLImageElement
+  opacity: 0.4,    // 0-1
+  scale: 1.0,      // zoom multiplier
+  offX: 0,         // canvas pixel offset X
+  offY: 0,         // canvas pixel offset Y
+  origW: 0,        // original image width px
+  origH: 0,        // original image height px
+  base64: null,    // stored for AI call
+  mimeType: null   // stored for AI call
+};
+// Calibration state
+var CAL = {active:false, pts:[], step:0};
+var rulerH = document.getElementById('ruler-h');
+var rulerV = document.getElementById('ruler-v');
+var rctxH = rulerH.getContext('2d');
+var rctxV = rulerV.getContext('2d');
+var RULER_SIZE = 20;
+
+function drawRulers(mouseX, mouseY){
+  var W=cv.width, H=cv.height;
+  var RBG = A.bgWhite ? '#e8edf2' : '#0c1220';
+  var RTXT = A.bgWhite ? '#445566' : '#4a6a8a';
+  var RTICK = A.bgWhite ? '#99aabb' : '#1e3a5f';
+  var RCUR = '#00d4ff';
+
+  // ── Horizontal ruler ─────────────────────────────────────────────────
+  rulerH.width = W;
+  rctxH.fillStyle = RBG;
+  rctxH.fillRect(0, 0, W, RULER_SIZE);
+  rctxH.strokeStyle = RTICK;
+  rctxH.fillStyle = RTXT;
+  rctxH.font = '7px Share Tech Mono';
+  rctxH.textAlign = 'center';
+
+  // Tick every 1m (= 1/scale px), label every 5m
+  var tickPx = 1 / A.scale; // pixels per metre
+  var labelEvery = tickPx < 10 ? 10 : tickPx < 20 ? 5 : tickPx < 40 ? 2 : 1;
+  var maxM = Math.ceil(W * A.scale);
+  for(var m = 0; m <= maxM; m++){
+    var px = m * tickPx;
+    if(px > W) break;
+    var isMajor = (m % labelEvery === 0);
+    var tickH = isMajor ? 8 : 4;
+    rctxH.strokeStyle = isMajor ? (A.bgWhite?'#778899':'#2a4a6a') : RTICK;
+    rctxH.lineWidth = 1;
+    rctxH.beginPath();
+    rctxH.moveTo(px, RULER_SIZE - tickH);
+    rctxH.lineTo(px, RULER_SIZE);
+    rctxH.stroke();
+    if(isMajor && px > 12){
+      rctxH.fillStyle = RTXT;
+      rctxH.fillText(m+'m', px, RULER_SIZE - 10);
+    }
+  }
+  // Bottom border line
+  rctxH.strokeStyle = A.bgWhite?'#99aabb':'#1e3a5f';
+  rctxH.lineWidth = 1;
+  rctxH.beginPath();
+  rctxH.moveTo(0, RULER_SIZE-1);
+  rctxH.lineTo(W, RULER_SIZE-1);
+  rctxH.stroke();
+  // Cursor position line
+  if(mouseX !== undefined){
+    rctxH.strokeStyle = RCUR;
+    rctxH.lineWidth = 1;
+    rctxH.beginPath();
+    rctxH.moveTo(mouseX, 0);
+    rctxH.lineTo(mouseX, RULER_SIZE);
+    rctxH.stroke();
+    // Position label
+    var mX = (mouseX * A.scale).toFixed(1);
+    rctxH.fillStyle = RCUR;
+    rctxH.font = 'bold 8px Share Tech Mono';
+    var lx = Math.min(mouseX + 3, W - 28);
+    rctxH.textAlign = 'left';
+    rctxH.fillText(mX+'m', lx, 9);
+    rctxH.textAlign = 'center';
+  }
+
+  // ── Vertical ruler ───────────────────────────────────────────────────
+  rulerV.height = H;
+  rctxV.fillStyle = RBG;
+  rctxV.fillRect(0, 0, RULER_SIZE, H);
+  rctxV.font = '7px Share Tech Mono';
+
+  var maxMv = Math.ceil(H * A.scale);
+  for(var m = 0; m <= maxMv; m++){
+    var py = m * tickPx;
+    if(py > H) break;
+    var isMajor = (m % labelEvery === 0);
+    var tickW = isMajor ? 8 : 4;
+    rctxV.strokeStyle = isMajor ? (A.bgWhite?'#778899':'#2a4a6a') : RTICK;
+    rctxV.lineWidth = 1;
+    rctxV.beginPath();
+    rctxV.moveTo(RULER_SIZE - tickW, py);
+    rctxV.lineTo(RULER_SIZE, py);
+    rctxV.stroke();
+    if(isMajor && py > 8){
+      rctxV.save();
+      rctxV.translate(RULER_SIZE - 10, py);
+      rctxV.rotate(-Math.PI/2);
+      rctxV.fillStyle = RTXT;
+      rctxV.textAlign = 'center';
+      rctxV.fillText(m+'m', 0, 3);
+      rctxV.restore();
+    }
+  }
+  // Right border
+  rctxV.strokeStyle = A.bgWhite?'#99aabb':'#1e3a5f';
+  rctxV.lineWidth = 1;
+  rctxV.beginPath();
+  rctxV.moveTo(RULER_SIZE-1, 0);
+  rctxV.lineTo(RULER_SIZE-1, H);
+  rctxV.stroke();
+  // Cursor position line
+  if(mouseY !== undefined){
+    rctxV.strokeStyle = RCUR;
+    rctxV.lineWidth = 1;
+    rctxV.beginPath();
+    rctxV.moveTo(0, mouseY);
+    rctxV.lineTo(RULER_SIZE, mouseY);
+    rctxV.stroke();
+  }
+
+  // Update crosshair overlay lines
+  if(mouseX !== undefined){
+    document.getElementById('ruler-cross-v').style.display='block';
+    document.getElementById('ruler-cross-v').style.left=mouseX+'px';
+    document.getElementById('ruler-cross-h').style.display='block';
+    document.getElementById('ruler-cross-h').style.top=mouseY+'px';
+  }
+
+  // Update corner with canvas W×H in metres
+  var wm = (W*A.scale).toFixed(0), hm = (H*A.scale).toFixed(0);
+  document.getElementById('ruler-corner').title = wm+'m × '+hm+'m';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FLOOR PLAN OVERLAY
+// ═══════════════════════════════════════════════════════════════════════════
+
+function loadFloorPlan(input){
+  var file = input.files[0];
+  if(!file) return;
+  document.getElementById('fp-name').textContent = file.name.length>28 ? file.name.substring(0,25)+'...' : file.name;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    FP.base64 = e.target.result.split(',')[1];
+    FP.mimeType = file.type || 'image/png';
+    if(file.type === 'application/pdf'){
+      loadPDFasImage(e.target.result);
+    } else {
+      var img = new Image();
+      img.onload = function(){
+        FP.img = img;
+        FP.origW = img.width;
+        FP.origH = img.height;
+        // Auto-fit: scale image to fill canvas
+        var scaleX = cv.width / img.width;
+        var scaleY = cv.height / img.height;
+        FP.scale = Math.min(scaleX, scaleY) * 0.95;
+        FP.offX = Math.round((cv.width - img.width*FP.scale)/2);
+        FP.offY = Math.round((cv.height - img.height*FP.scale)/2);
+        document.getElementById('fp-controls').style.display='block';
+        document.getElementById('upload-lbl').textContent='✓ '+file.name.substring(0,20);
+        draw();
+      };
+      img.src = e.target.result;
+    }
+  };
+  reader.readAsDataURL(file);
+  // Reset input so same file can be re-uploaded
+  input.value='';
+}
+
+function loadPDFasImage(dataUrl){
+  // Load PDF.js from CDN and render first page to canvas
+  if(typeof pdfjsLib === 'undefined'){
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = function(){ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; doLoadPDF(dataUrl); };
+    document.head.appendChild(s);
+  } else { doLoadPDF(dataUrl); }
+}
+
+function doLoadPDF(dataUrl){
+  var b64 = dataUrl.split(',')[1];
+  var binary = atob(b64);
+  var bytes = new Uint8Array(binary.length);
+  for(var i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  pdfjsLib.getDocument({data:bytes}).promise.then(function(pdf){
+    pdf.getPage(1).then(function(page){
+      var viewport = page.getViewport({scale:2.0});
+      var offCanvas = document.createElement('canvas');
+      offCanvas.width = viewport.width;
+      offCanvas.height = viewport.height;
+      page.render({canvasContext:offCanvas.getContext('2d'),viewport:viewport}).promise.then(function(){
+        // Convert rendered PDF page to image
+        FP.base64 = offCanvas.toDataURL('image/png').split(',')[1];
+        FP.mimeType = 'image/png';
+        var img = new Image();
+        img.onload = function(){
+          FP.img=img; FP.origW=img.width; FP.origH=img.height;
+          var scaleX=cv.width/img.width, scaleY=cv.height/img.height;
+          FP.scale=Math.min(scaleX,scaleY)*0.95;
+          FP.offX=Math.round((cv.width-img.width*FP.scale)/2);
+          FP.offY=Math.round((cv.height-img.height*FP.scale)/2);
+          document.getElementById('fp-controls').style.display='block';
+          draw();
+        };
+        img.src = offCanvas.toDataURL('image/png');
+      });
+    });
+  }).catch(function(err){ alert('PDF load error: '+err.message); });
+}
+
+function setFPOpacity(v){
+  FP.opacity=v/100;
+  document.getElementById('v-fpo').textContent=v+'%';
+  draw();
+}
+function setFPScale(v){
+  FP.scale=parseFloat(v);
+  document.getElementById('v-fps').textContent=parseFloat(v).toFixed(2)+'×';
+  draw();
+}
+function moveFP(dx,dy){ FP.offX+=dx; FP.offY+=dy; draw(); }
+
+function clearFP(){
+  FP.img=null; FP.base64=null;
+  document.getElementById('fp-controls').style.display='none';
+  document.getElementById('upload-lbl').innerHTML='&#x1F4C2; Click to upload floor plan';
+  draw();
+}
+
+// ── CALIBRATION ──────────────────────────────────────────────────────
+function calibrateFP(){
+  if(!FP.img){ alert('Upload a floor plan first.'); return; }
+  CAL.active=true; CAL.pts=[]; CAL.step=0;
+  document.getElementById('cal-modal').style.display='block';
+  document.getElementById('cal-status').textContent='→ Click P1 on canvas';
+  document.getElementById('cal-apply').disabled=true;
+  document.getElementById('cal-apply').style.opacity='0.4';
+  cv.style.cursor='crosshair';
+}
+function cancelCalibration(){
+  CAL.active=false; CAL.pts=[]; CAL.step=0;
+  document.getElementById('cal-modal').style.display='none';
+  cv.style.cursor='default';
+  draw();
+}
+function applyCalibration(){
+  if(CAL.pts.length<2) return;
+  var dx=(CAL.pts[1].x-CAL.pts[0].x)*A.scale;
+  var dy=(CAL.pts[1].y-CAL.pts[0].y)*A.scale;
+  var pixelDist=Math.sqrt(dx*dx+dy*dy)/A.scale; // in canvas pixels
+  var realDist=parseFloat(document.getElementById('cal-dist').value)||10;
+  // Adjust FP scale so that pixelDist pixels = realDist metres
+  var currentMetresPerPixel = A.scale; // metres per canvas pixel
+  var fpPixelDist = Math.sqrt(
+    Math.pow((CAL.pts[1].x - CAL.pts[0].x),2) +
+    Math.pow((CAL.pts[1].y - CAL.pts[0].y),2)
+  );
+  // fpPixelDist canvas pixels should represent realDist metres
+  // canvas pixels per metre = fpPixelDist / realDist
+  // We need: FP.scale * FP.origW/cv.width to match floor scale
+  // Simpler: adjust A.scale so fpPixelDist * A.scale = realDist
+  var newScale = realDist / fpPixelDist;
+  A.scale = newScale;
+  // Update scale selector display
+  document.getElementById('v-scale').textContent = (newScale*100).toFixed(1)+'cm/px';
+  document.getElementById('sb-scale').textContent = (newScale*100).toFixed(1)+'cm/px';
+  cancelCalibration();
+  drawRulers();
+  draw();
+  alert('Scale set: 1 pixel = '+(newScale*100).toFixed(2)+' cm  ('+newScale.toFixed(4)+' m/px)');
+}
+
+// Handle calibration clicks on canvas
+function handleCalibrationClick(x,y){
+  if(!CAL.active) return false;
+  CAL.pts.push({x:x,y:y});
+  CAL.step++;
+  if(CAL.step===1){
+    document.getElementById('cal-status').textContent='→ Click P2 on canvas';
+  } else if(CAL.step>=2){
+    var pd=Math.sqrt(Math.pow(CAL.pts[1].x-CAL.pts[0].x,2)+Math.pow(CAL.pts[1].y-CAL.pts[0].y,2));
+    document.getElementById('cal-status').textContent='P1→P2: '+pd.toFixed(0)+'px  Enter real distance & Apply';
+    document.getElementById('cal-apply').disabled=false;
+    document.getElementById('cal-apply').style.opacity='1';
+  }
+  draw();
+  return true;
+}
+
+// ── AI WALL DETECTION ─────────────────────────────────────────────────
+function aiDetectWalls(){
+  if(!FP.img||!FP.base64){ alert('Upload a floor plan first.'); return; }
+  var modal = document.getElementById('ai-modal');
+  // Reset modal to key-entry state
+  document.getElementById('ai-key-section').style.display='block';
+  document.getElementById('ai-status').style.display='none';
+  document.getElementById('ai-progress').style.display='none';
+  document.getElementById('ai-close-btn').style.display='none';
+  document.getElementById('ai-cancel-btn').style.display='inline-block';
+  document.getElementById('ai-run-btn').disabled=true;
+  document.getElementById('ai-run-btn').style.opacity='0.5';
+  modal.style.display='flex';
+}
+
+function runAIDetect(){
+  var apiKey = document.getElementById('ai-api-key').value.trim();
+  if(!apiKey){ alert('Please enter your Anthropic API key.'); return; }
+
+  // Hide key section, show progress
+  document.getElementById('ai-key-section').style.display='none';
+  document.getElementById('ai-status').style.display='block';
+  document.getElementById('ai-progress').style.display='block';
+  document.getElementById('ai-status').textContent='Sending floor plan to Claude AI...\nAnalysing walls, rooms and doors.';
+  document.getElementById('ai-prog-fill').style.width='10%';
+  document.getElementById('ai-cancel-btn').style.display='inline-block';
+
+  // Animate progress bar while waiting
+  var progVal=10;
+  var progTimer=setInterval(function(){
+    progVal=Math.min(90,progVal+Math.random()*8);
+    document.getElementById('ai-prog-fill').style.width=progVal+'%';
+  },800);
+
+  var W=cv.width, H=cv.height;
+  var prompt = 'You are an expert RF engineer analysing a floor plan image for 5G indoor small cell planning.\n\n'+
+    'The canvas is '+W+' pixels wide by '+H+' pixels tall.\n'+
+    'The floor plan image is displayed at: x_offset='+Math.round(FP.offX)+', y_offset='+Math.round(FP.offY)+', scale='+FP.scale.toFixed(3)+' (image pixels × scale = canvas pixels).\n\n'+
+    'Analyse this floor plan and identify:\n'+
+    '1. All WALLS (exterior and interior)\n'+
+    '2. DOORS and openings\n\n'+
+    'Return ONLY a JSON object (no markdown, no explanation) in this exact format:\n'+
+    '{\n'+
+    '  "walls": [\n'+
+    '    {"x1": 100, "y1": 50, "x2": 400, "y2": 50, "mat": "heavy"},\n'+
+    '    ...\n'+
+    '  ],\n'+
+    '  "doors": [\n'+
+    '    {"x1": 150, "y1": 50, "x2": 190, "y2": 50},\n'+
+    '    ...\n'+
+    '  ]\n'+
+    '}\n\n'+
+    'Coordinates must be in CANVAS pixels (0,0 = top-left of canvas).\n'+
+    'Convert image pixel coordinates: canvas_x = image_pixel_x \u00d7 '+FP.scale.toFixed(3)+' + '+Math.round(FP.offX)+'\n'+
+    'Convert image pixel coordinates: canvas_y = image_pixel_y \u00d7 '+FP.scale.toFixed(3)+' + '+Math.round(FP.offY)+'\n'+
+    'Use mat="heavy" for exterior/thick walls, mat="light" for interior partitions, mat="drywall" for thin partitions, mat="glass" for glass walls.\n'+
+    'Snap all coordinates to nearest 20 pixels (grid).\n'+
+    'Only include walls you can clearly identify.\n'+
+    'Return ONLY the JSON, starting with { and ending with }.';
+
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body: JSON.stringify({
+      model:'claude-opus-4-6',
+      max_tokens:4096,
+      messages:[{
+        role:'user',
+        content:[
+          {type:'image',source:{type:'base64',media_type:FP.mimeType,data:FP.base64}},
+          {type:'text',text:prompt}
+        ]
+      }]
+    })
+  })
+  .then(function(r){
+    if(!r.ok) return r.json().then(function(e){throw new Error((e.error&&e.error.message)||'HTTP '+r.status);});
+    return r.json();
+  })
+  .then(function(data){
+    clearInterval(progTimer);
+    document.getElementById('ai-prog-fill').style.width='100%';
+    if(data.error){throw new Error(data.error.message||'API error');}
+    var text = (data.content||[]).map(function(b){return b.text||'';}).join('');
+    text = text.replace(/```json|```/g,'').trim();
+    var parsed;
+    try{ parsed = JSON.parse(text); }
+    catch(e){ throw new Error('Could not parse AI response.\n'+text.substring(0,300)); }
+    var wallsAdded=0, doorsAdded=0;
+    if(parsed.walls && Array.isArray(parsed.walls)){
+      parsed.walls.forEach(function(w){
+        if(typeof w.x1==='number'&&typeof w.y1==='number'&&typeof w.x2==='number'&&typeof w.y2==='number'){
+          var mat=w.mat||'light';
+          if(!WMATS[mat]) mat='light';
+          A.walls.push({x1:snapN(w.x1),y1:snapN(w.y1),x2:snapN(w.x2),y2:snapN(w.y2),mat:mat});
+          wallsAdded++;
+        }
+      });
+    }
+    if(parsed.doors && Array.isArray(parsed.doors)){
+      parsed.doors.forEach(function(d){
+        if(typeof d.x1==='number'&&typeof d.y1==='number'&&typeof d.x2==='number'&&typeof d.y2==='number'){
+          A.doors.push({x1:snapN(d.x1),y1:snapN(d.y1),x2:snapN(d.x2),y2:snapN(d.y2)});
+          doorsAdded++;
+        }
+      });
+    }
+    A.ok=false;
+    document.getElementById('ai-status').innerHTML=
+      '<span style="color:var(--accent2)">&#x2714; Detection complete!</span><br>'+
+      'Added <b style="color:var(--text)">'+wallsAdded+' walls</b> and <b style="color:var(--text)">'+doorsAdded+' doors</b>.<br><br>'+
+      '<span style="color:var(--dim)">Use <b style="color:var(--text)">Select mode</b> to fine-tune — drag walls, delete errors, add missing walls.</span>';
+    document.getElementById('ai-close-btn').style.display='inline-block';
+    document.getElementById('ai-cancel-btn').style.display='none';
+    draw();
+    document.getElementById('inst').style.display='none';
+  })
+  .catch(function(err){
+    clearInterval(progTimer);
+    document.getElementById('ai-prog-fill').style.width='0%';
+    var errMsg = err.message || String(err);
+    document.getElementById('ai-status').innerHTML=
+      '<span style="color:var(--accent3)">&#x2716; Detection failed</span><br><br>'+
+      '<span style="color:var(--dim);font-size:9px;font-family:Share Tech Mono,monospace">'+errMsg+'</span><br><br>'+
+      '<span style="color:var(--dim)">Check your API key and try again.</span>';
+    document.getElementById('ai-close-btn').style.display='inline-block';
+    document.getElementById('ai-cancel-btn').style.display='none';
+  });
+}
+
+function closeAIModal(){ document.getElementById('ai-modal').style.display='none'; }
+function snapN(v){ return Math.round(v/GRID)*GRID; }
+
+function resize(){
+  var ca=cv.parentElement;
+  var tb=ca.closest('.ca').querySelector('.ctb');
+  cv.width=ca.clientWidth;
+  cv.height=ca.clientHeight;
+  rulerH.width=cv.width;
+  rulerV.height=cv.height;
+  drawRulers();
+  draw();
+}
+window.addEventListener('resize',resize);
+function snap(v){return Math.round(v/GRID)*GRID;}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TOOLS & PICKERS
+// ═══════════════════════════════════════════════════════════════════════════
+var TOOL_MSGS={wall:'Select material then click+drag to draw wall',door:'Click+drag to place door/window',cell:'Click to place 5GSC-250 on ceiling',obstacle:'Select type then click+drag',select:'Click to select | Drag cell to move | Del to delete'};
+function setTool(t){
+  A.tool=t;A.drawing=false;A.ds=null;
+  document.querySelectorAll('.tbtn').forEach(function(b){b.classList.remove('active');});
+  var el=document.getElementById('btn-'+t);if(el)el.classList.add('active');
+  document.getElementById('pk-wall').style.display=(t==='wall')?'block':'none';
+  document.getElementById('pk-door').style.display=(t==='door')?'block':'none';
+  document.getElementById('pk-obs').style.display=(t==='obstacle')?'block':'none';
+  document.getElementById('sb-mode').textContent='MODE: '+t.toUpperCase();
+  document.getElementById('sb-info').textContent=TOOL_MSGS[t]||'';
+  cv.style.cursor=(t==='select')?'default':'crosshair';
+}
+function selMat(btn,m){A.wallMat=m;document.querySelectorAll('.pbtn[id^=pm-]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');}
+function selObs(btn,t){A.obsType=t;document.querySelectorAll('.pbtn[id^=ob-]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');}
+function setBand(k){var b=BANDS[k];if(!b)return;A.rf.band=k;A.rf.freq=b.freq;document.getElementById('v-band').textContent=k;A.ok=false;}
+function setBW(v){A.rf.bw=parseInt(v);document.getElementById('v-bw').textContent=v+' MHz';A.ok=false;}
+function setTDD(v){
+  var f=TDD_FRAMES[v]||TDD_FRAMES['DDDSUUDDDD'];
+  A.rf.tdd=v; A.rf.dlRatio=f.dl; A.rf.ulRatio=f.ul;
+  document.getElementById('v-tdd').textContent=(f.dl*100).toFixed(0)+'% DL';
+  document.getElementById('tdd-info').textContent='DL: '+(f.dl*100).toFixed(0)+'%  UL: '+(f.ul*100).toFixed(0)+'%  Guard: '+(f.guard*100).toFixed(0)+'%';
+  A.ok=false;
+}
+function setScale(v){
+  A.scale=parseFloat(v);
+  var labels={'0.02':'1px=2cm','0.05':'1px=5cm','0.1':'1px=10cm','0.2':'1px=20cm','0.5':'1px=50cm'};
+  var covers={'0.02':'~9x10m','0.05':'~22x26m','0.1':'~45x52m','0.2':'~90x104m','0.5':'~224x260m'};
+  var lbl=(labels[v]||v)+' ('+(covers[v]||'')+')';
+  document.getElementById('v-scale').textContent=lbl;
+  document.getElementById('sb-scale').textContent=labels[v]||v;
+  A.ok=false; drawRulers(); draw();
+}
+function setFade(v){A.rf.fade=parseFloat(v);document.getElementById('v-fade').textContent=v+' dB';document.getElementById('m-fade').textContent=v+' dB';A.ok=false;}
+function updEIRP(){
+  var totalEirp = A.rf.pwr + 7 + 6 - A.rf.cable; // 36dBm nominal
+  var perSC = -5.153 + (A.rf.pwr - 23) - A.rf.cable; // per Excel per-subcarrier
+  document.getElementById('h-eirp').textContent = totalEirp.toFixed(0)+' dBm';
+  document.getElementById('m-eirp').textContent = totalEirp.toFixed(0)+' dBm ('+perSC.toFixed(1)+'/SC)';
+  A.rf.eirp = totalEirp;
+  A.ok=false;
+}
+updEIRP();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GEOMETRY
+// ═══════════════════════════════════════════════════════════════════════════
+function dist(ax,ay,bx,by){return Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by));}
+function segInt(ax,ay,bx,by,cx,cy,dx,dy){var d=(dy-cy)*(bx-ax)-(dx-cx)*(by-ay);if(Math.abs(d)<1e-9)return false;var ua=((dx-cx)*(ay-cy)-(dy-cy)*(ax-cx))/d,ub=((bx-ax)*(ay-cy)-(by-ay)*(ax-cx))/d;return ua>0&&ua<1&&ub>0&&ub<1;}
+function ptSegDist(px,py,ax,ay,bx,by){var dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;if(l2===0)return dist(px,py,ax,ay);var t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l2));return dist(px,py,ax+t*dx,ay+t*dy);}
+function inRect(px,py,x1,y1,x2,y2){return px>=x1&&px<=x2&&py>=y1&&py<=y2;}
+function lineInRect(ax,ay,bx,by,rx1,ry1,rx2,ry2){return segInt(ax,ay,bx,by,rx1,ry1,rx2,ry1)||segInt(ax,ay,bx,by,rx2,ry1,rx2,ry2)||segInt(ax,ay,bx,by,rx1,ry2,rx2,ry2)||segInt(ax,ay,bx,by,rx1,ry1,rx1,ry2);}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PATH LOSS (WINNER II)
+// ═══════════════════════════════════════════════════════════════════════════
+function calcPathLoss(d_m, n_walls, scenario, freq_ghz){
+  var p=PL_PARAMS[scenario]||PL_PARAMS.nlos_rtr;
+  if(d_m<0.5)d_m=0.5;
+  var fspl=p.A*Math.log10(d_m)+p.B+p.C*Math.log10(freq_ghz);
+  var wl=n_walls*(scenario==='los'?0:LIGHT_WALL_LOSS); // base wall loss
+  return fspl+wl;
+}
+
+function wallLossDB(px,py,cx,cy){
+  var loss=0;
+  for(var i=0;i<A.walls.length;i++){
+    var w=A.walls[i];
+    if(segInt(px,py,cx,cy,w.x1,w.y1,w.x2,w.y2)){
+      var matLoss=(WMATS[w.mat]||WMATS.light).loss;
+      loss += matLoss; // WINNER II: wall loss is fixed per material, not frequency-dependent
+    }
+  }
+  for(var i=0;i<A.doors.length;i++){
+    var d=A.doors[i];
+    if(segInt(px,py,cx,cy,d.x1,d.y1,d.x2,d.y2))loss=Math.max(0,loss-DOOR_REDUCTION);
+  }
+  return loss;
+}
+
+function obsLossDB(px, py, cx, cy, cell_h, ue_h){
+  // cell_h = ceiling height of cell (metres)
+  // ue_h   = UE height above floor (default 1.0m for phone held at chest)
+  if(cell_h === undefined) cell_h = A.rf.h;
+  if(ue_h   === undefined) ue_h   = 1.0;
+
+  var loss = 0;
+  var dx = (px-cx)*A.scale, dy = (py-cy)*A.scale;
+  var d2 = Math.sqrt(dx*dx + dy*dy); // horizontal distance cell→UE (metres)
+
+  for(var i = 0; i < A.obstacles.length; i++){
+    var o = A.obstacles[i];
+    if(!lineInRect(px, py, cx, cy, o.x1, o.y1, o.x2, o.y2)) continue;
+
+    // Find crossing fraction t (0=cell, 1=UE) along the horizontal ray
+    // Use centre of obstacle rectangle for the crossing estimate
+    var ocx = (o.x1+o.x2)/2, ocy = (o.y1+o.y2)/2;
+    var ex = cx + dx/A.scale, ey = cy + dy/A.scale; // UE pixel position
+    // t = fraction along cell→UE line at obstacle centre x-projection
+    var t = 0.5; // default midpoint if calculation degenerate
+    var rdx = px-cx, rdy = py-cy;
+    var rlen2 = rdx*rdx + rdy*rdy;
+    if(rlen2 > 0){
+      t = Math.max(0, Math.min(1, ((ocx-cx)*rdx + (ocy-cy)*rdy) / rlen2));
+    }
+
+    // Ray height at crossing point (linear interpolation cell_h → ue_h)
+    var ray_h = cell_h - t*(cell_h - ue_h);
+
+    // Obstacle height — use stored per-obstacle height, fallback to type default
+    var obs_h = (o.h !== undefined) ? o.h : (OBSTYPES[o.type]||OBSTYPES.server).h;
+
+    // Only apply loss if the ray is at or below the obstacle top
+    if(ray_h <= obs_h){
+      loss += (OBSTYPES[o.type]||OBSTYPES.server).loss;
+    }
+    // If ray passes above obstacle — no loss applied (physically correct)
+  }
+  return loss;
+}
+
+function countWalls(px,py,cx,cy){
+  var n=0;
+  for(var i=0;i<A.walls.length;i++){var w=A.walls[i];if(segInt(px,py,cx,cy,w.x1,w.y1,w.x2,w.y2))n++;}
+  for(var i=0;i<A.doors.length;i++){var d=A.doors[i];if(segInt(px,py,cx,cy,d.x1,d.y1,d.x2,d.y2))n=Math.max(0,n-0.6);}
+  return n;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MCS LOOKUP — returns throughput given RSRP
+// ═══════════════════════════════════════════════════════════════════════════
+function getTput(rsrp, bw){
+  var table=DL_MCS_BY_BW[bw]||DL_MCS_BY_BW[100];
+  for(var i=0;i<table.length;i++){
+    if(rsrp>=table[i][0]) return table[i][1] * A.rf.dlRatio / 0.70; // scale by TDD DL ratio vs default 70%
+  }
+  return 0;
+}
+function getULTput(rsrp){
+  for(var i=0;i<UL_MCS_100.length;i++){
+    if(rsrp>=UL_MCS_100[i][0]) return UL_MCS_100[i][1] * A.rf.ulRatio / 0.20; // scale by TDD UL ratio vs default 20%
+  }
+  return 0;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMPUTE COVERAGE — native 1px resolution, chunked async with progress bar
+// ═══════════════════════════════════════════════════════════════════════════
+function compute(){
+  if(!A.cells.length){alert('Place at least one 5GSC-250 cell first!');return;}
+
+  var W=cv.width, H=cv.height;
+  var RES=1; // full native pixel resolution
+  var cols=W, rows=H;
+
+  // Allocate maps
+  var dlMap=[], ulMap=[], tputMap=[], ulTputMap=[];
+  for(var r=0;r<rows;r++){
+    dlMap.push(new Float32Array(cols));
+    ulMap.push(new Float32Array(cols));
+    tputMap.push(new Float32Array(cols));
+    ulTputMap.push(new Float32Array(cols));
+  }
+
+  var freq=A.rf.freq, scenario=A.rf.scenario;
+  var pwr_delta=A.rf.pwr-23;
+  var EIRP_PER_SC=-5.153+pwr_delta-A.rf.cable;
+  var UL_EIRP_PER_SC=-12.153, GNB_RX_GAIN=7; // from Excel row 17: UE EIRP per SC, verified MAPL=72.55dB
+  var margin=A.rf.fade+A.rf.im;
+  var pl=PL_PARAMS[scenario];
+
+  // Pre-cache cell data for speed
+  var cellCache=[];
+  for(var ci=0;ci<A.cells.length;ci++){
+    cellCache.push({x:A.cells[ci].x,y:A.cells[ci].y,h:A.cells[ci].h,az:A.cells[ci].az});
+  }
+
+  // Show progress bar
+  var prog=document.getElementById('prog-bar');
+  var progFill=document.getElementById('prog-fill');
+  var progTxt=document.getElementById('prog-txt');
+  prog.style.display='flex';
+  A.ok=false;
+
+  // Disable compute buttons during run
+  document.querySelectorAll('.compute-btn').forEach(function(b){b.disabled=true;b.style.opacity='0.5';});
+
+  var CHUNK=20; // rows per chunk
+  var currentRow=0;
+
+  function processChunk(){
+    var endRow=Math.min(currentRow+CHUNK, rows);
+    for(var r=currentRow;r<endRow;r++){
+      for(var c=0;c<cols;c++){
+        var px=c, py=r;
+        var bestDL=-200, bestUL=-200;
+        for(var ci=0;ci<cellCache.length;ci++){
+          var cell=cellCache[ci];
+          var dx=(px-cell.x)*A.scale, dy=(py-cell.y)*A.scale, dh=cell.h;
+          var d2=Math.sqrt(dx*dx+dy*dy);
+          var d3=Math.sqrt(d2*d2+dh*dh);
+          if(d3<0.3){if(EIRP_PER_SC>bestDL)bestDL=EIRP_PER_SC;if(UL_EIRP_PER_SC+GNB_RX_GAIN>bestUL)bestUL=UL_EIRP_PER_SC+GNB_RX_GAIN;continue;}
+          var azAng=Math.atan2(dy,dx)*180/Math.PI-cell.az;
+          var ag=azGain(azAng);
+          var dep=Math.atan2(dh,d2)*180/Math.PI;
+          var eg=elGain(dep);
+          var gainDelta=(ag*0.15+eg*0.85)-8.75;
+          var pathLoss=pl.A*Math.log10(Math.max(d3,0.5))+pl.B+pl.C*Math.log10(freq);
+          var wl=wallLossDB(px,py,cell.x,cell.y);
+          var ol=obsLossDB(px,py,cell.x,cell.y,cell.h,1.0);
+          var dlRSRP=EIRP_PER_SC+gainDelta-pathLoss-wl-ol-margin;
+          var ulRSRP=UL_EIRP_PER_SC+GNB_RX_GAIN-pathLoss-wl-ol-margin;
+          if(dlRSRP>bestDL)bestDL=dlRSRP;
+          if(ulRSRP>bestUL)bestUL=ulRSRP;
+        }
+        dlMap[r][c]=bestDL;
+        ulMap[r][c]=bestUL;
+        tputMap[r][c]=getTput(bestDL,A.rf.bw);
+        ulTputMap[r][c]=getULTput(bestUL);
+      }
+    }
+    currentRow=endRow;
+
+    // Update progress
+    var pct=Math.round(currentRow/rows*100);
+    progFill.style.width=pct+'%';
+    progTxt.textContent='Computing... '+pct+'%';
+
+    if(currentRow<rows){
+      // Yield to browser for UI updates then continue
+      setTimeout(processChunk, 0);
+    } else {
+      // Done
+      A.dlMap=dlMap; A.ulMap=ulMap; A.tputMap=tputMap; A.ulTputMap=ulTputMap; A.ok=true;
+      prog.style.display='none';
+      document.querySelectorAll('.compute-btn').forEach(function(b){b.disabled=false;b.style.opacity='';});
+      calcMetrics();
+      draw();
+    }
+  }
+
+  // Kick off
+  setTimeout(processChunk, 10);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// METRICS
+// ═══════════════════════════════════════════════════════════════════════════
+function calcMetrics(){
+  var RES=1,map=A.dlMap,tmap=A.tputMap;
+  var tot=0,cov=0,exc=0,dead=0,sumR=0,sumT=0,maxT=0;
+  var minR=1e9,maxR=-1e9;
+  // Coverage threshold = CQI4 sensitivity = -116dBm (lowest usable MCS)
+  var covThr=-116;
+  for(var r=0;r<map.length;r++) for(var c=0;c<map[r].length;c++){
+    var v=map[r][c],t=tmap[r][c];
+    tot++;
+    if(v>=covThr){cov++;sumR+=v;sumT+=t;if(t>maxT)maxT=t;}
+    if(v>=-84)exc++; // CQI15
+    if(v<covThr)dead++;
+    if(v<minR)minR=v; if(v>maxR)maxR=v;
+  }
+  var pct=tot?cov/tot*100:0;
+  var avgR=cov?sumR/cov:0;
+  var avgT=cov?sumT/cov:0;
+  var aM2=tot*RES*RES*A.scale*A.scale;
+  var excP=tot?exc/tot*100:0;
+  var deadP=tot?dead/tot*100:0;
+  // MAPL from Excel: CQI15 = 77.55 dB + power delta + cable adjustment
+  var mapl = 77.55 + (A.rf.pwr - 23) - A.rf.cable - A.rf.im - (A.rf.fade - 10.3);
+
+  function sm(id,v,cls){var el=document.getElementById(id);el.textContent=v;el.className='mv'+(cls?' '+cls:'');}
+  sm('m-band',A.rf.band+'/'+A.rf.bw+'MHz');
+  document.getElementById('m-tdd').textContent=A.rf.tdd+' '+(A.rf.dlRatio*100).toFixed(0)+'%DL';
+  sm('m-pl',(PL_PARAMS[A.rf.scenario]||PL_PARAMS.nlos_rtr).label.substring(0,14));
+  sm('m-pct',pct.toFixed(1)+'%',pct>80?'g':pct>60?'w':'b');
+  sm('m-rsrp',avgR.toFixed(1)+' dBm',avgR>-93?'g':avgR>-101?'w':'b');
+  sm('m-tput',avgT.toFixed(0)+' Mbps','g');
+  sm('m-tpeak',maxT.toFixed(0)+' Mbps','g');
+  sm('m-exc',excP.toFixed(1)+'%',excP>50?'g':'w');
+  sm('m-dead',deadP.toFixed(1)+'%',deadP<20?'g':deadP<40?'w':'b');
+  sm('m-mapl',mapl.toFixed(1)+' dB');
+  document.getElementById('h-cov').textContent=pct.toFixed(1)+'%';
+  document.getElementById('h-rsrp').textContent=avgR.toFixed(1)+' dBm';
+  document.getElementById('h-tput').textContent=avgT.toFixed(0)+' Mbps';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COLOUR MAPPERS — Industry standard: Red=best, Blue/Grey=worst
+// Red=excellent → Orange → Yellow → Green → Blue → Transparent(no signal)
+// Source: Ekahau, iBwave, AirMagnet, Ranplan convention
+// ═══════════════════════════════════════════════════════════════════════════
+
+// RSRP colour stops [dBm, R, G, B]
+var RSRP_STOPS = [
+  [-84,  220, 20,  20 ],  // deep red       — Excellent CQI15 256QAM
+  [-90,  255, 80,  0  ],  // red-orange     — Very Good CQI14
+  [-95,  255, 165, 0  ],  // orange         — Good CQI13
+  [-99,  220, 220, 0  ],  // yellow         — Fair CQI12
+  [-103, 30,  180, 30 ],  // green          — Poor CQI11
+  [-107, 0,   80,  200],  // blue           — Min service CQI9
+];
+
+// Throughput colour stops — aligned EXACTLY to Excel MCS table breakpoints
+// DL 4x4 MIMO 100MHz: 1432→1216→1125→1023→931→842→730→643→570 Mbps
+var TPUT_STOPS = [
+  [1432, 220, 20,  20 ],  // deep red       — CQI15 256QAM  >= -84dBm
+  [1216, 255, 60,  0  ],  // red-orange     — CQI14 256QAM  >= -93dBm
+  [1125, 255, 130, 0  ],  // orange         — CQI13 256QAM  >= -95dBm
+  [1023, 230, 200, 0  ],  // yellow-orange  — CQI13 64QAM   >= -97dBm
+  [931,  180, 220, 0  ],  // yellow-green   — CQI12 64QAM   >= -99dBm
+  [842,  60,  200, 0  ],  // green          — CQI11 64QAM   >= -101dBm
+  [730,  0,   160, 80 ],  // teal-green     — CQI10 64QAM   >= -104dBm
+  [643,  0,   100, 200],  // blue           — CQI9  16QAM   >= -107dBm
+  [570,  0,   40,  180],  // dark blue      — CQI8  16QAM   >= -109dBm
+  [1,    40,  40,  120],  // very dark blue — marginal
+];
+
+// UL Throughput colour stops — Excel values + extrapolated lower MCS
+// Excel range: 217→112 Mbps. Extrapolated: 80→15 Mbps (16QAM/QPSK)
+// Note: values below 112Mbps are extrapolated, not from Excel
+var UL_TPUT_STOPS = [
+  [217, 220, 20,  20 ],  // deep red    — 256QAM  >= -88 dBm (Excel)
+  [190, 255, 60,  0  ],  // red-orange  — 256QAM  >= -89 dBm (Excel)
+  [171, 255, 130, 0  ],  // orange      — 256QAM  >= -90 dBm (Excel)
+  [160, 230, 200, 0  ],  // yellow      — 64QAM   >= -91 dBm (Excel)
+  [148, 180, 220, 0  ],  // yellow-grn  — 64QAM   >= -92 dBm (Excel)
+  [136, 60,  200, 0  ],  // green       — 64QAM   >= -93 dBm (Excel)
+  [124, 0,   160, 80 ],  // teal        — 64QAM   >= -94 dBm (Excel)
+  [112, 0,   100, 200],  // blue        — 64QAM   >= -95 dBm (Excel)
+  [80,  0,   60,  180],  // dark blue   — 16QAM   >= -97 dBm (extrap)
+  [50,  20,  20,  150],  // navy        — QPSK    >= -100dBm (extrap)
+  [30,  40,  0,   130],  // very dark   — QPSK    >= -103dBm (extrap)
+  [15,  50,  0,   110],  // near floor  — QPSK    >= -106dBm (extrap)
+  [1,   60,  0,   90 ],  // min         — marginal
+];
+
+function interpColour(stops, val) {
+  if(val >= stops[0][0]) return [stops[0][1], stops[0][2], stops[0][3], 210];
+  if(val < stops[stops.length-1][0]) return null;
+  for(var i=0; i<stops.length-1; i++){
+    var hi=stops[i], lo=stops[i+1];
+    if(val >= lo[0] && val <= hi[0]){
+      var t=(val-lo[0])/(hi[0]-lo[0]);
+      var R=Math.round(lo[1]+t*(hi[1]-lo[1]));
+      var G=Math.round(lo[2]+t*(hi[2]-lo[2]));
+      var B=Math.round(lo[3]+t*(hi[3]-lo[3]));
+      var A=Math.round(150+t*60);
+      return [R,G,B,A];
+    }
+  }
+  return null;
+}
+function rsrpRGBA(v){ return interpColour(RSRP_STOPS, v); }
+function tputRGBA(v){ return interpColour(TPUT_STOPS, v); }
+function ulTputRGBA(v){ return interpColour(UL_TPUT_STOPS, v); }
+
+// Diffraction softening: bleed signal slightly around wall corners
+// Uses spatial max-filter in dBm domain — simulates real-world diffraction
+function applyDiffraction(map) {
+  var rows=map.length, cols=map[0].length;
+  var out=[];
+  for(var r=0;r<rows;r++) out.push(new Float32Array(cols));
+  var DR=4; // diffraction radius pixels (~20cm at 1px=5cm)
+  for(var r=0;r<rows;r++){
+    for(var c=0;c<cols;c++){
+      var best=map[r][c];
+      var r0=Math.max(0,r-DR),r1=Math.min(rows-1,r+DR);
+      var c0=Math.max(0,c-DR),c1=Math.min(cols-1,c+DR);
+      for(var nr=r0;nr<=r1;nr++){
+        for(var nc=c0;nc<=c1;nc++){
+          var dpx=Math.sqrt((nr-r)*(nr-r)+(nc-c)*(nc-c));
+          if(dpx===0) continue;
+          var v=map[nr][nc]-dpx*1.8; // 1.8dB/px diffraction loss
+          if(v>best) best=v;
+        }
+      }
+      out[r][c]=best;
+    }
+  }
+  return out;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════════════════
+function draw(){
+  var W=cv.width,H=cv.height;
+  var BG = A.bgWhite ? '#ffffff' : '#06090f';
+  var GRID_MINOR = A.bgWhite ? 'rgba(200,210,220,0.8)' : 'rgba(12,27,48,0.9)';
+  var GRID_MAJOR = A.bgWhite ? 'rgba(160,180,200,0.7)' : 'rgba(20,45,75,0.6)';
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+  // Floor plan image overlay
+  if(FP.img){
+    ctx.save();
+    ctx.globalAlpha = FP.opacity;
+    var iw = FP.origW*FP.scale, ih = FP.origH*FP.scale;
+    ctx.drawImage(FP.img, FP.offX, FP.offY, iw, ih);
+    ctx.globalAlpha = 1.0;
+    ctx.restore();
+  }
+
+  // Grid
+  if(A.showGrid){
+    ctx.strokeStyle=GRID_MINOR; ctx.lineWidth=1;
+    for(var x=0;x<W;x+=GRID){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(var y=0;y<H;y+=GRID){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    ctx.strokeStyle=GRID_MAJOR;
+    for(var x=0;x<W;x+=GRID*5){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(var y=0;y<H;y+=GRID*5){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  }
+
+  // Heatmap — native 1px resolution, smoothed with Gaussian blur via ctx.filter
+  if(A.ok && A.showCov && A.view!=='floor'){
+    var activeMap=(A.view==='ul'||A.view==='ul-tput')?A.ulMap:A.dlMap;
+
+    // ── Layer 1: Smooth colour gradient ──────────────────────────────────
+    var offscreen = document.createElement('canvas');
+    offscreen.width = W; offscreen.height = H;
+    var octx = offscreen.getContext('2d');
+    var img = octx.createImageData(W, H);
+    var d = img.data;
+    for(var r=0;r<activeMap.length;r++){
+      for(var c=0;c<activeMap[r].length;c++){
+        var rgba;
+        if(A.view==='tput')          rgba=tputRGBA(A.tputMap[r][c]);
+        else if(A.view==='ul-tput')  rgba=ulTputRGBA(A.ulTputMap[r][c]);
+        else                         rgba=rsrpRGBA(activeMap[r][c]);
+        if(!rgba) continue;
+        var alpha = A.bgWhite ? Math.min(255, rgba[3]+50) : rgba[3];
+        var idx=(r*W+c)*4;
+        if(idx+3<d.length){d[idx]=rgba[0];d[idx+1]=rgba[1];d[idx+2]=rgba[2];d[idx+3]=alpha;}
+      }
+    }
+    octx.putImageData(img, 0, 0);
+
+    // Composite with larger Gaussian blur — softens wall boundary transitions
+    // Higher blur = more realistic diffraction appearance
+    ctx.save();
+    ctx.filter = A.showSmooth ? 'blur(12px)' : 'none';
+    ctx.drawImage(offscreen, 0, 0);
+    ctx.filter = 'none';
+    ctx.restore();
+
+    // ── Layer 2: Contour lines — colours match new scheme ────────────────
+    if(A.showSmooth){
+      var contours = (A.view==='tput')
+        ? [
+            {val:1216, col:'rgba(255,60,0,0.5)',   lw:1.2},
+            {val:842,  col:'rgba(60,200,0,0.45)',  lw:1.0},
+            {val:643,  col:'rgba(0,100,200,0.45)', lw:1.0}
+          ]
+        : (A.view==='ul-tput')
+        ? [
+            {val:190,  col:'rgba(255,60,0,0.5)',   lw:1.2},
+            {val:148,  col:'rgba(60,200,0,0.45)',  lw:1.0},
+            {val:112,  col:'rgba(0,100,200,0.45)', lw:1.0}
+          ]
+        : [
+            {val:-84,  col:'rgba(220,20,20,0.5)',  lw:1.5},
+            {val:-95,  col:'rgba(255,165,0,0.45)', lw:1.0},
+            {val:-103, col:'rgba(30,180,30,0.45)', lw:1.0},
+            {val:-107, col:'rgba(0,80,200,0.45)',  lw:1.0}
+          ];
+
+      var srcMap=(A.view==='tput')?A.tputMap:(A.view==='ul-tput')?A.ulTputMap:activeMap;
+
+      for(var ci2=0; ci2<contours.length; ci2++){
+        var thr=contours[ci2].val;
+        ctx.strokeStyle=contours[ci2].col;
+        ctx.lineWidth=contours[ci2].lw;
+        ctx.beginPath();
+        // Scan horizontal crossings
+        for(var r2=1;r2<srcMap.length;r2+=2){
+          for(var c2=1;c2<srcMap[r2].length-1;c2+=1){
+            var v1=srcMap[r2][c2], v2=srcMap[r2][c2+1];
+            if((v1>=thr)!==(v2>=thr)){
+              var t2=(thr-v1)/(v2-v1);
+              var cx2=c2+t2, cy2=r2;
+              ctx.moveTo(cx2, cy2-1); ctx.lineTo(cx2, cy2+1);
+            }
+          }
+        }
+        // Scan vertical crossings
+        for(var c2=1;c2<(srcMap[0]||[]).length;c2+=2){
+          for(var r2=1;r2<srcMap.length-1;r2+=1){
+            var v1=srcMap[r2][c2], v2=srcMap[r2+1][c2];
+            if((v1>=thr)!==(v2>=thr)){
+              var t2=(thr-v1)/(v2-v1);
+              var cx2=c2, cy2=r2+t2;
+              ctx.moveTo(cx2-1, cy2); ctx.lineTo(cx2+1, cy2);
+            }
+          }
+        }
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Draw floor elements on top
+  drawFloorElements();
+}
+
+function drawFloorElements(){
+  var W=cv.width, H=cv.height;
+
+  // Obstacles
+  for(var i=0;i<A.obstacles.length;i++){
+    var o=A.obstacles[i],ot=OBSTYPES[o.type]||OBSTYPES.server;
+    var isSel=(A.sel===o&&A.selType==='obstacle');
+    var ow=o.x2-o.x1,oh=o.y2-o.y1;
+    ctx.fillStyle=ot.fill;ctx.fillRect(o.x1,o.y1,ow,oh);
+    ctx.strokeStyle=isSel?'#ffcc00':ot.col;ctx.lineWidth=isSel?3:1.5;
+    if(isSel){ctx.shadowColor='#ffcc00';ctx.shadowBlur=8;}
+    ctx.strokeRect(o.x1,o.y1,ow,oh);ctx.shadowBlur=0;
+    ctx.fillStyle=isSel?'#ffcc00':ot.col;ctx.font='8px Share Tech Mono';ctx.textAlign='left';
+    if(ow>24){ctx.fillText(ot.label.split(' ')[0],o.x1+2,o.y1+10);}
+    if(ow>24&&oh>16){
+      var obsH2=(o.h!==undefined?o.h:ot.h);
+      ctx.fillText('-'+ot.loss+'dB  h:'+obsH2.toFixed(1)+'m',o.x1+2,o.y1+20);
+    }
+  }
+
+  // Walls
+  for(var i=0;i<A.walls.length;i++){
+    var w=A.walls[i],isSel=(A.sel===w&&A.selType==='wall');
+    ctx.strokeStyle=isSel?'#ffcc00':(WCOL[w.mat]||WCOL.light);
+    ctx.lineWidth=isSel?6:(WTHK[w.mat]||2);ctx.lineCap='round';
+    if(isSel){ctx.shadowColor='#ffcc00';ctx.shadowBlur=8;}
+    ctx.beginPath();ctx.moveTo(w.x1,w.y1);ctx.lineTo(w.x2,w.y2);ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+
+  // Doors
+  ctx.setLineDash([6,4]);
+  for(var i=0;i<A.doors.length;i++){
+    var d=A.doors[i],isSel=(A.sel===d&&A.selType==='door');
+    ctx.strokeStyle=isSel?'#ffcc00':'#00d4ff';ctx.lineWidth=isSel?4:2.5;
+    if(isSel){ctx.shadowColor='#ffcc00';ctx.shadowBlur=8;}
+    ctx.beginPath();ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+  ctx.setLineDash([]);
+
+  // Draw preview
+  if(A.drawing&&A.ds){
+    var sx=snap(A.mouse.x),sy=snap(A.mouse.y);
+    ctx.strokeStyle='rgba(0,150,200,0.7)';ctx.lineWidth=2;ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.moveTo(A.ds.x,A.ds.y);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);
+    var dm=(dist(A.ds.x,A.ds.y,sx,sy)*A.scale).toFixed(1);
+    ctx.fillStyle=A.bgWhite?'rgba(0,100,180,0.9)':'rgba(0,212,255,0.8)';
+    ctx.font='10px Share Tech Mono';ctx.textAlign='center';
+    ctx.fillText(dm+'m',(A.ds.x+sx)/2,(A.ds.y+sy)/2-5);ctx.textAlign='left';
+  }
+
+  // Beam rings
+  if(A.showBeam){
+    for(var i=0;i<A.cells.length;i++){
+      var cell=A.cells[i],isSel=(A.sel===cell&&A.selType==='cell');
+      var peakR=(cell.h*1.035)/A.scale; // 46deg downtilt radius
+      // Max range from Excel MAPL: CQI9 MAPL=91.55dB, WINNER II PL_base=57.53dB
+      // d_max = 10^((MAPL - PL_base - fade - im) / A)
+      var pwr_delta2=A.rf.pwr-23;
+      var mapl_cqi9=91.55+pwr_delta2-A.rf.cable; // adjust for user power
+      var pl2=PL_PARAMS[A.rf.scenario];
+      var PL_base=pl2.B+pl2.C*Math.log10(A.rf.freq);
+      var maxD=Math.pow(10,(mapl_cqi9-PL_base-A.rf.fade-A.rf.im)/pl2.A);
+      var maxPx=Math.min(maxD/A.scale,600);
+      ctx.beginPath();ctx.arc(cell.x,cell.y,maxPx,0,Math.PI*2);
+      ctx.strokeStyle=isSel?'rgba(0,212,255,0.18)':'rgba(0,255,157,0.09)';
+      ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.arc(cell.x,cell.y,peakR,0,Math.PI*2);
+      ctx.strokeStyle=isSel?'rgba(0,212,255,0.45)':'rgba(0,255,157,0.22)';
+      ctx.lineWidth=1.5;ctx.stroke();
+    }
+  }
+
+  // Cells
+  for(var i=0;i<A.cells.length;i++){
+    var cell=A.cells[i],isSel=(A.sel===cell&&A.selType==='cell');
+    var cx=cell.x,cy=cell.y;
+    if(isSel){ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);ctx.strokeStyle='rgba(0,212,255,0.35)';ctx.lineWidth=2;ctx.stroke();}
+    ctx.beginPath();ctx.arc(cx,cy,9,0,Math.PI*2);
+    ctx.fillStyle=isSel?'rgba(0,212,255,0.22)':'rgba(0,255,157,0.16)';ctx.fill();
+    ctx.strokeStyle=isSel?'#00d4ff':'#00ff9d';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle=isSel?'#00d4ff':'#00ff9d';ctx.lineWidth=1.5;
+    var dirs=[[-1,-1],[0,-1.3],[1,-1]];
+    for(var j=0;j<dirs.length;j++){ctx.beginPath();ctx.moveTo(cx,cy-4);ctx.lineTo(cx+dirs[j][0]*5,cy-4+dirs[j][1]*6);ctx.stroke();}
+    ctx.fillStyle=isSel?'#00d4ff':'#00aa66';ctx.font='8px Share Tech Mono';ctx.textAlign='center';
+    ctx.fillText(cell.id,cx,cy+18);ctx.textAlign='left';
+  }
+
+  // Scale bar — show 10m reference
+  var refM = A.scale <= 0.05 ? 10 : A.scale <= 0.1 ? 20 : 50;
+  var sbPx = Math.round(refM/A.scale/GRID)*GRID;
+  var sbX=16,sbY=cv.height-14;
+  var sbCol=A.bgWhite?'#556677':'#4a6a8a';
+  ctx.strokeStyle=sbCol;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(sbX,sbY);ctx.lineTo(sbX+sbPx,sbY);
+  ctx.moveTo(sbX,sbY-4);ctx.lineTo(sbX,sbY+4);ctx.moveTo(sbX+sbPx,sbY-4);ctx.lineTo(sbX+sbPx,sbY+4);ctx.stroke();
+  ctx.fillStyle=sbCol;ctx.font='8px Share Tech Mono';ctx.textAlign='center';
+  ctx.fillText(refM+'m',sbX+sbPx/2,sbY-5);ctx.textAlign='left';
+  var gridM=(GRID*A.scale).toFixed(1);
+  ctx.fillStyle=A.bgWhite?'#889aaa':'#3a5a7a';ctx.font='8px Share Tech Mono';
+  ctx.fillText('grid='+gridM+'m', sbX, sbY+12);
+
+  // Calibration points
+  if(CAL.active && CAL.pts.length > 0){
+    CAL.pts.forEach(function(p, i){
+      ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI*2);
+      ctx.fillStyle='rgba(255,204,0,0.9)'; ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+      ctx.fillStyle='#ffcc00'; ctx.font='bold 9px Share Tech Mono'; ctx.textAlign='center';
+      ctx.fillText('P'+(i+1), p.x, p.y-10); ctx.textAlign='left';
+    });
+    if(CAL.pts.length===2){
+      ctx.beginPath(); ctx.moveTo(CAL.pts[0].x,CAL.pts[0].y); ctx.lineTo(CAL.pts[1].x,CAL.pts[1].y);
+      ctx.strokeStyle='rgba(255,204,0,0.7)'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]); ctx.stroke();
+      ctx.setLineDash([]);
+      var mx=(CAL.pts[0].x+CAL.pts[1].x)/2, my=(CAL.pts[0].y+CAL.pts[1].y)/2;
+      var pd=Math.sqrt(Math.pow(CAL.pts[1].x-CAL.pts[0].x,2)+Math.pow(CAL.pts[1].y-CAL.pts[0].y,2));
+      ctx.fillStyle='rgba(255,204,0,0.9)'; ctx.font='9px Share Tech Mono'; ctx.textAlign='center';
+      ctx.fillText(pd.toFixed(0)+'px', mx, my-6); ctx.textAlign='left';
+    }
+  }
+
+  // Preview badge — shown during drag preview
+  if(A.isPreview){
+    ctx.fillStyle='rgba(255,180,0,0.9)';
+    ctx.font='bold 9px Share Tech Mono';
+    ctx.textAlign='right';
+    ctx.fillText('PREVIEW — release to recompute', W-12, H-8);
+    ctx.textAlign='left';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FAST PREVIEW COMPUTE — low resolution for live drag feedback
+// ═══════════════════════════════════════════════════════════════════════════
+var previewTimer=null;
+
+function computePreview(){
+  // RES=8: 64x fewer samples than full — runs in <5ms, feels instant
+  if(!A.cells.length) return;
+  var W=cv.width, H=cv.height, RES=8;
+  var cols=Math.ceil(W/RES), rows=Math.ceil(H/RES);
+  var dlMap=[], ulMap=[], tputMap=[], ulTputMap=[];
+  for(var r=0;r<rows;r++){
+    dlMap.push(new Float32Array(cols));
+    ulMap.push(new Float32Array(cols));
+    tputMap.push(new Float32Array(cols));
+    ulTputMap.push(new Float32Array(cols));
+  }
+  var freq=A.rf.freq, scenario=A.rf.scenario;
+  var pwr_delta=A.rf.pwr-23;
+  var EIRP_PER_SC=-5.153+pwr_delta-A.rf.cable;
+  var UL_EIRP_PER_SC=-12.153, GNB_RX_GAIN=7;
+  var margin=A.rf.fade+A.rf.im;
+  var pl=PL_PARAMS[scenario];
+
+  for(var r=0;r<rows;r++){
+    for(var c=0;c<cols;c++){
+      var px=c*RES+RES/2, py=r*RES+RES/2;
+      var bestDL=-200, bestUL=-200;
+      for(var ci=0;ci<A.cells.length;ci++){
+        var cell=A.cells[ci];
+        var dx=(px-cell.x)*A.scale, dy=(py-cell.y)*A.scale, dh=cell.h;
+        var d2=Math.sqrt(dx*dx+dy*dy);
+        var d3=Math.sqrt(d2*d2+dh*dh);
+        if(d3<0.3){if(EIRP_PER_SC>bestDL)bestDL=EIRP_PER_SC;if(UL_EIRP_PER_SC+GNB_RX_GAIN>bestUL)bestUL=UL_EIRP_PER_SC+GNB_RX_GAIN;continue;}
+        var azAng=Math.atan2(dy,dx)*180/Math.PI-cell.az;
+        var gainDelta=(azGain(azAng)*0.15+elGain(Math.atan2(dh,d2)*180/Math.PI)*0.85)-8.75;
+        var pathLoss=pl.A*Math.log10(Math.max(d3,0.5))+pl.B+pl.C*Math.log10(freq);
+        var wl=wallLossDB(px,py,cell.x,cell.y);
+        var ol=obsLossDB(px,py,cell.x,cell.y,cell.h,1.0);
+        var dlRSRP=EIRP_PER_SC+gainDelta-pathLoss-wl-ol-margin;
+        var ulRSRP=UL_EIRP_PER_SC+GNB_RX_GAIN-pathLoss-wl-ol-margin;
+        if(dlRSRP>bestDL)bestDL=dlRSRP;
+        if(ulRSRP>bestUL)bestUL=ulRSRP;
+      }
+      dlMap[r][c]=bestDL; ulMap[r][c]=bestUL;
+      tputMap[r][c]=getTput(bestDL,A.rf.bw);
+      ulTputMap[r][c]=getULTput(bestUL);
+    }
+  }
+
+  // Render preview blocks directly — no offscreen blur, just fast pixels
+  var activeMap=(A.view==='ul'||A.view==='ul-tput')?ulMap:dlMap;
+  var img=ctx.createImageData(W,H);
+  var d=img.data;
+  for(var r=0;r<rows;r++){
+    for(var c=0;c<cols;c++){
+      var rgba;
+      if(A.view==='tput')         rgba=tputRGBA(tputMap[r][c]);
+      else if(A.view==='ul-tput') rgba=ulTputRGBA(ulTputMap[r][c]);
+      else                        rgba=rsrpRGBA(activeMap[r][c]);
+      if(!rgba) continue;
+      // Fill RES×RES block
+      for(var dy=0;dy<RES;dy++) for(var dx=0;dx<RES;dx++){
+        var py2=r*RES+dy, px2=c*RES+dx;
+        if(py2<H&&px2<W){
+          var idx=(py2*W+px2)*4;
+          d[idx]=rgba[0];d[idx+1]=rgba[1];d[idx+2]=rgba[2];d[idx+3]=rgba[3];
+        }
+      }
+    }
+  }
+
+  // Store preview maps temporarily so draw() can use them
+  A.dlMap=dlMap; A.ulMap=ulMap; A.tputMap=tputMap; A.ulTputMap=ulTputMap;
+  A.ok=true; A.isPreview=true;
+
+  // Draw background
+  var BG=A.bgWhite?'#ffffff':'#06090f';
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  if(A.showGrid){
+    var GRID_MINOR=A.bgWhite?'rgba(200,210,220,0.8)':'rgba(12,27,48,0.9)';
+    var GRID_MAJOR=A.bgWhite?'rgba(160,180,200,0.7)':'rgba(20,45,75,0.6)';
+    ctx.strokeStyle=GRID_MINOR;ctx.lineWidth=1;
+    for(var gx=0;gx<W;gx+=GRID){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+    for(var gy=0;gy<H;gy+=GRID){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+    ctx.strokeStyle=GRID_MAJOR;
+    for(var gx=0;gx<W;gx+=GRID*5){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+    for(var gy=0;gy<H;gy+=GRID*5){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+  }
+
+  // Overlay preview heatmap
+  ctx.putImageData(img,0,0);
+
+  // Redraw walls/cells on top
+  drawFloorElements();
+}
+
+function schedulePreview(){
+  if(previewTimer) clearTimeout(previewTimer);
+  previewTimer=setTimeout(function(){
+    if(drag.on) computePreview();
+  }, 30); // 30ms throttle — smooth but not overwhelming
+}
+cv.addEventListener('mousemove',function(e){
+  var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  A.mouse={x:x,y:y};
+  document.getElementById('sb-pos').textContent='X:'+(x*A.scale).toFixed(1)+'m Y:'+(y*A.scale).toFixed(1)+'m';
+
+  // Update rulers with cursor position
+  drawRulers(x, y);
+
+  if(drag.on&&drag.cell){
+    drag.cell.x=x-drag.ox;drag.cell.y=y-drag.oy;drag.moved=true;
+    updCellList();
+    if(A.ok||A.isPreview) schedulePreview(); else draw();
+    return;
+  }
+
+  if(A.tool==='select'){
+    var oc=A.cells.some(function(c){return dist(x,y,c.x,c.y)<14;}),
+        ow=!oc&&A.walls.some(function(w){return ptSegDist(x,y,w.x1,w.y1,w.x2,w.y2)<6;}),
+        od=!oc&&!ow&&A.doors.some(function(d){return ptSegDist(x,y,d.x1,d.y1,d.x2,d.y2)<6;}),
+        oo=!oc&&!ow&&!od&&A.obstacles.some(function(o){return inRect(x,y,o.x1,o.y1,o.x2,o.y2);});
+    cv.style.cursor=oc?'grab':(ow||od||oo)?'pointer':'default';
+  }
+
+  // tooltip
+  var tip=document.getElementById('tip');
+  var hitCell=null;for(var i=0;i<A.cells.length;i++){if(dist(x,y,A.cells[i].x,A.cells[i].y)<14){hitCell=A.cells[i];break;}}
+  if(hitCell){
+    tip.style.display='block';tip.style.left=(e.clientX+13)+'px';tip.style.top=(e.clientY-10)+'px';
+    var eirpT=A.rf.pwr+7+6-A.rf.cable;
+    tip.innerHTML=hitCell.id+'<br>EIRP: '+eirpT+' dBm  H: '+hitCell.h+'m<br>Drag to move | Del to delete';
+  } else if(A.ok&&A.showCov){
+    var ix=Math.floor(x),iy=Math.floor(y);
+    if(A.dlMap[iy]&&A.dlMap[iy][ix]!==undefined){
+      var vDL=A.dlMap[iy][ix],vUL=A.ulMap[iy][ix],vT=A.tputMap[iy][ix];
+      var q=vDL>=-84?'CQI15(256QAM)':vDL>=-93?'CQI14':vDL>=-97?'CQI13':vDL>=-101?'CQI12':vDL>=-107?'CQI10':'Low/No svc';
+      tip.style.display='block';tip.style.left=(e.clientX+13)+'px';tip.style.top=(e.clientY-10)+'px';
+      tip.innerHTML='DL RSRP: '+vDL.toFixed(1)+' dBm  '+q+'<br>DL Tput: '+vT.toFixed(0)+' Mbps  UL: '+vUL.toFixed(1)+' dBm / '+(A.ulTputMap&&A.ulTputMap[iy]?A.ulTputMap[iy][ix].toFixed(0):'-')+' Mbps<br>'+(x*A.scale).toFixed(1)+'m, '+(y*A.scale).toFixed(1)+'m';
+    } else {tip.style.display='none';}
+  } else {tip.style.display='none';}
+  draw();
+});
+
+cv.addEventListener('mousedown',function(e){
+  var r=cv.getBoundingClientRect(),rx=e.clientX-r.left,ry=e.clientY-r.top,sx=snap(rx),sy=snap(ry);
+  // Calibration mode intercepts all clicks
+  if(CAL.active){ handleCalibrationClick(rx,ry); return; }
+  if(A.tool==='cell'){placeCell(rx,ry);return;}
+  if(A.tool==='wall'||A.tool==='door'||A.tool==='obstacle'){A.drawing=true;A.ds={x:sx,y:sy};return;}
+  if(A.tool==='select'){
+    var hitCell=null;for(var i=0;i<A.cells.length;i++){if(dist(rx,ry,A.cells[i].x,A.cells[i].y)<14){hitCell=A.cells[i];break;}}
+    if(hitCell){
+      A.sel=hitCell;A.selType='cell';drag.on=true;drag.cell=hitCell;drag.ox=rx-hitCell.x;drag.oy=ry-hitCell.y;drag.moved=false;cv.style.cursor='grabbing';
+    } else {
+      var hitWall=null;for(var i=0;i<A.walls.length;i++){if(ptSegDist(rx,ry,A.walls[i].x1,A.walls[i].y1,A.walls[i].x2,A.walls[i].y2)<6){hitWall=A.walls[i];break;}}
+      var hitDoor=null;if(!hitWall)for(var i=0;i<A.doors.length;i++){if(ptSegDist(rx,ry,A.doors[i].x1,A.doors[i].y1,A.doors[i].x2,A.doors[i].y2)<6){hitDoor=A.doors[i];break;}}
+      var hitObs=null;if(!hitWall&&!hitDoor)for(var i=0;i<A.obstacles.length;i++){if(inRect(rx,ry,A.obstacles[i].x1,A.obstacles[i].y1,A.obstacles[i].x2,A.obstacles[i].y2)){hitObs=A.obstacles[i];break;}}
+      if(hitWall){A.sel=hitWall;A.selType='wall';}
+      else if(hitDoor){A.sel=hitDoor;A.selType='door';}
+      else if(hitObs){A.sel=hitObs;A.selType='obstacle';}
+      else{A.sel=null;A.selType=null;}
+    }
+    showProps();updCellList();draw();
+  }
+});
+
+cv.addEventListener('mouseup',function(e){
+  if(drag.on){
+    drag.on=false;
+    if(drag.moved){
+      drag.cell.x=snap(drag.cell.x);drag.cell.y=snap(drag.cell.y);
+      updCellList();
+      // Auto full-quality recompute after drag release
+      if(previewTimer){clearTimeout(previewTimer);previewTimer=null;}
+      A.isPreview=false; A.ok=false;
+      compute(); // full 1px recompute
+    }
+    drag.cell=null;cv.style.cursor='default';
+    return;
+  }
+  if(!A.drawing)return;
+  var r=cv.getBoundingClientRect(),sx=snap(e.clientX-r.left),sy=snap(e.clientY-r.top),ds=A.ds;
+  A.drawing=false;A.ds=null;
+  if(dist(ds.x,ds.y,sx,sy)<5){draw();return;}
+  if(A.tool==='wall')A.walls.push({x1:ds.x,y1:ds.y,x2:sx,y2:sy,mat:A.wallMat});
+  else if(A.tool==='door')A.doors.push({x1:ds.x,y1:ds.y,x2:sx,y2:sy});
+  else if(A.tool==='obstacle'){
+    var ot=OBSTYPES[A.obsType]||OBSTYPES.server;
+    A.obstacles.push({x1:Math.min(ds.x,sx),y1:Math.min(ds.y,sy),x2:Math.max(ds.x,sx),y2:Math.max(ds.y,sy),type:A.obsType,h:ot.h});
+  }
+  A.ok=false;document.getElementById('inst').style.display='none';draw();
+});
+
+cv.addEventListener('mouseleave',function(){
+  document.getElementById('ruler-cross-v').style.display='none';
+  document.getElementById('ruler-cross-h').style.display='none';
+  drawRulers();
+});
+
+cv.addEventListener('dblclick',function(e){
+  if(A.tool!=='select'||drag.moved)return;
+  var r=cv.getBoundingClientRect(),rx=e.clientX-r.left,ry=e.clientY-r.top;
+  for(var i=0;i<A.cells.length;i++){if(dist(rx,ry,A.cells[i].x,A.cells[i].y)<14){A.cells.splice(i,1);A.sel=null;A.selType=null;A.ok=false;showProps();updCellList();draw();return;}}
+  for(var i=0;i<A.walls.length;i++){if(ptSegDist(rx,ry,A.walls[i].x1,A.walls[i].y1,A.walls[i].x2,A.walls[i].y2)<6){A.walls.splice(i,1);A.sel=null;A.selType=null;A.ok=false;showProps();draw();return;}}
+  for(var i=0;i<A.doors.length;i++){if(ptSegDist(rx,ry,A.doors[i].x1,A.doors[i].y1,A.doors[i].x2,A.doors[i].y2)<6){A.doors.splice(i,1);A.sel=null;A.selType=null;A.ok=false;showProps();draw();return;}}
+  for(var i=0;i<A.obstacles.length;i++){if(inRect(rx,ry,A.obstacles[i].x1,A.obstacles[i].y1,A.obstacles[i].x2,A.obstacles[i].y2)){A.obstacles.splice(i,1);A.sel=null;A.selType=null;A.ok=false;showProps();draw();return;}}
+});
+
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Delete'&&e.key!=='Backspace')return;
+  if(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='SELECT')return;
+  if(!A.sel||!A.selType)return;
+  var arr=A.selType==='cell'?A.cells:A.selType==='wall'?A.walls:A.selType==='door'?A.doors:A.obstacles;
+  var idx=arr.indexOf(A.sel);if(idx>=0)arr.splice(idx,1);
+  A.sel=null;A.selType=null;A.ok=false;showProps();updCellList();draw();
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CELL LIST
+// ═══════════════════════════════════════════════════════════════════════════
+function placeCell(x,y){
+  var id='SC-'+String(cellN++).padStart(3,'0');
+  A.cells.push({x:x,y:y,id:id,az:0,h:A.rf.h});
+  A.ok=false;document.getElementById('inst').style.display='none';
+  updCellList();draw();
+}
+function updCellList(){
+  var list=document.getElementById('cell-list');list.innerHTML='';
+  A.cells.forEach(function(c){
+    var div=document.createElement('div');
+    div.className='ci'+(A.sel===c&&A.selType==='cell'?' sel':'');
+    div.innerHTML='<div class="cn">'+c.id+'</div><div class="cd">'+(c.x*A.scale).toFixed(1)+'m, '+(c.y*A.scale).toFixed(1)+'m  H:'+c.h+'m</div>';
+    div.onclick=function(){A.sel=c;A.selType='cell';showProps();updCellList();draw();};
+    list.appendChild(div);
+  });
+  document.getElementById('h-cells').textContent=A.cells.length;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PROPERTIES PANEL
+// ═══════════════════════════════════════════════════════════════════════════
+function showHelp(){document.getElementById('help-overlay').style.display='block';}
+function hideHelp(){document.getElementById('help-overlay').style.display='none';}
+
+function showProps(){
+  var panel=document.getElementById('props'),s=A.sel,t=A.selType;
+  if(!s||!t){panel.innerHTML='<span style="opacity:.4">Select a wall, door,<br>obstacle or cell to edit</span>';return;}
+  var DB='<button class="del-btn" onclick="delSel()">';
+  if(t==='wall'){
+    var len=(dist(s.x1,s.y1,s.x2,s.y2)*A.scale).toFixed(1);
+    var btns='';
+    Object.keys(WMATS).forEach(function(m){
+      var wm=WMATS[m], on=s.mat===m;
+      btns+='<button class="mpb'+(on?' on':'')+'" onclick="chgMat(\''+m+'\')" style="'+(on?'border-color:'+wm.col+';color:'+wm.col+';':'')+'">'
+        +wm.label+'<br><span style="font-size:8px;opacity:.6">-'+wm.loss+'dB</span></button>';
+    });
+    panel.innerHTML='<div style="color:var(--accent2);font-family:Share Tech Mono,monospace;font-size:9px;margin-bottom:6px">WALL</div>'
+      +'<div style="color:var(--dim);margin-bottom:5px">Length: <span style="color:var(--text)">'+len+' m</span>'
+      +'  Loss: <span style="color:var(--accent3)">-'+(WMATS[s.mat]||WMATS.light).loss+' dB</span></div>'
+      +'<div style="font-size:8px;color:var(--dim);text-transform:uppercase;margin-bottom:3px">Material</div>'
+      +'<div class="mat-row" style="grid-template-columns:1fr 1fr 1fr">'+btns+'</div>'
+      +DB+'DELETE WALL</button>';
+  } else if(t==='door'){
+    var len=(dist(s.x1,s.y1,s.x2,s.y2)*A.scale).toFixed(1);
+    panel.innerHTML='<div style="color:var(--accent);font-family:Share Tech Mono,monospace;font-size:9px;margin-bottom:6px">DOOR / WINDOW</div>'
+      +'<div style="color:var(--dim);margin-bottom:5px">Width: <span style="color:var(--text)">'+len+' m</span></div>'
+      +'<div style="color:var(--dim);margin-bottom:5px;font-size:8px">Reduces wall loss by ~7dB</div>'
+      +DB+'DELETE DOOR</button>';
+  } else if(t==='obstacle'){
+    var ot=OBSTYPES[s.type]||OBSTYPES.server;
+    var ow=((s.x2-s.x1)*A.scale).toFixed(1),oh=((s.y2-s.y1)*A.scale).toFixed(1);
+    var obsH = s.h !== undefined ? s.h : ot.h;
+    var cellH = A.rf.h;
+    // Check if this obstacle would block a beam from cell at ceiling height to UE at 1m
+    // Ray midpoint height = (cellH + 1.0) / 2
+    var midH = (cellH + 1.0) / 2;
+    var blocks = obsH >= midH;
+    var btns='';
+    Object.keys(OBSTYPES).forEach(function(k){
+      var v=OBSTYPES[k],on=s.type===k;
+      btns+='<button class="mpb'+(on?' on':'')+'" onclick="chgObs(\''+k+'\')" style="'+(on?'border-color:'+v.col+';color:'+v.col+';':'')+'">'+(v.label.split(' ')[0])+'<br><span style="font-size:8px;opacity:.6">-'+v.loss+'dB / '+v.h+'m</span></button>';
+    });
+    panel.innerHTML='<div style="color:'+ot.col+';font-family:Share Tech Mono,monospace;font-size:9px;margin-bottom:4px">'+ot.label.toUpperCase()+'</div>'
+      +'<div style="color:var(--dim);margin-bottom:4px">'+ow+'m x '+oh+'m  <span style="color:var(--accent3)">-'+ot.loss+' dB</span></div>'
+      +'<div style="font-size:8px;color:var(--dim);text-transform:uppercase;margin-bottom:2px">Obstacle Height</div>'
+      +'<div class="prop-row"><input type="range" min="0.3" max="4.0" step="0.1" value="'+obsH+'" oninput="A.sel.h=parseFloat(this.value);this.nextElementSibling.textContent=parseFloat(this.value).toFixed(1)+\'m\';A.ok=false;showProps();draw();"><span class="prop-val">'+obsH.toFixed(1)+'m</span></div>'
+      +'<div style="font-size:8px;margin-bottom:5px;padding:3px 0;border-top:1px solid rgba(30,58,95,.3);margin-top:4px">'
+      +'<span style="color:'+(blocks?'var(--accent3)':'var(--accent2)')+'">&#x25CF; '+(blocks?'BLOCKS signal (ray height '+midH.toFixed(1)+'m &le; obs '+obsH.toFixed(1)+'m)':'TRANSPARENT (ray height '+midH.toFixed(1)+'m &gt; obs '+obsH.toFixed(1)+'m)')+'</span>'
+      +'</div>'
+      +'<div style="font-size:8px;color:var(--dim);text-transform:uppercase;margin-bottom:3px">Type</div>'
+      +'<div class="mat-row" style="grid-template-columns:1fr 1fr 1fr">'+btns+'</div>'
+      +DB+'DELETE OBSTACLE</button>';
+  } else if(t==='cell'){
+    panel.innerHTML='<div style="color:var(--accent2);font-family:Share Tech Mono,monospace;font-size:9px;margin-bottom:6px">'+s.id+'</div>'
+      +'<div style="font-size:8px;color:var(--dim);text-transform:uppercase;margin-bottom:2px">Ceiling Height</div>'
+      +'<div class="prop-row"><input type="range" min="2" max="10" step="0.5" value="'+s.h+'" oninput="A.sel.h=parseFloat(this.value);this.nextElementSibling.textContent=this.value+\'m\';A.ok=false;draw();"><span class="prop-val">'+s.h+'m</span></div>'
+      +'<div style="font-size:8px;color:var(--dim);text-transform:uppercase;margin-bottom:2px;margin-top:3px">Orientation</div>'
+      +'<div class="prop-row"><input type="range" min="0" max="359" value="'+s.az+'" oninput="A.sel.az=parseInt(this.value);this.nextElementSibling.textContent=this.value+\'°\';A.ok=false;draw();"><span class="prop-val">'+s.az+'°</span></div>'
+      +'<div style="font-size:8px;color:var(--dim);margin-top:4px">Pos: '+(s.x*A.scale).toFixed(1)+'m, '+(s.y*A.scale).toFixed(1)+'m</div>'
+      +DB+'DELETE CELL</button>';
+  }
+}
+function chgMat(m){if(A.sel&&A.selType==='wall'){A.sel.mat=m;A.ok=false;showProps();draw();}}
+function chgObs(t){if(A.sel&&A.selType==='obstacle'){A.sel.type=t;A.sel.h=(OBSTYPES[t]||OBSTYPES.server).h;A.ok=false;showProps();draw();}}
+function delSel(){
+  if(!A.sel||!A.selType)return;
+  var arr=A.selType==='cell'?A.cells:A.selType==='wall'?A.walls:A.selType==='door'?A.doors:A.obstacles;
+  var i=arr.indexOf(A.sel);if(i>=0)arr.splice(i,1);
+  A.sel=null;A.selType=null;A.ok=false;showProps();updCellList();draw();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// VIEW / TOGGLE
+// ═══════════════════════════════════════════════════════════════════════════
+function setView(v){
+  A.view=v;
+  document.querySelectorAll('.mbtn[id^=vw-]').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('vw-'+v).classList.add('on');draw();
+}
+function togCovTb(){
+  A.showCov=!A.showCov;
+  // sync toolbar button
+  var tb=document.getElementById('tb-cov');
+  tb.textContent=A.showCov?'COV ON':'COV OFF';
+  tb.classList.toggle('on',A.showCov);
+  tb.style.borderColor=A.showCov?'':'var(--warn)';
+  tb.style.color=A.showCov?'':'var(--warn)';
+  // sync left panel button
+  var btn=document.getElementById('btn-cov');
+  btn.textContent=(A.showCov?'\u25D1 Hide':'\u25D1 Show')+' Coverage';
+  btn.className='abtn'+(A.showCov?'':' y');
+  draw();
+}
+function togCov(){
+  A.showCov=!A.showCov;
+  // sync toolbar button
+  var tb=document.getElementById('tb-cov');
+  tb.textContent=A.showCov?'COV ON':'COV OFF';
+  tb.classList.toggle('on',A.showCov);
+  tb.style.borderColor=A.showCov?'':'var(--warn)';
+  tb.style.color=A.showCov?'':'var(--warn)';
+  // sync left panel button
+  var btn=document.getElementById('btn-cov');
+  btn.textContent=(A.showCov?'\u25D1 Hide':'\u25D1 Show')+' Coverage';
+  btn.className='abtn'+(A.showCov?'':' y');
+  draw();
+}
+function togGrid(){A.showGrid=!A.showGrid;var b=document.getElementById('tog-grid');b.textContent=A.showGrid?'ON':'OFF';b.classList.toggle('on',A.showGrid);draw();}
+function togBeam(){A.showBeam=!A.showBeam;var b=document.getElementById('tog-beam');b.textContent=A.showBeam?'ON':'OFF';b.classList.toggle('on',A.showBeam);draw();}
+function togSmooth(){A.showSmooth=!A.showSmooth;var b=document.getElementById('tog-smooth');b.textContent=A.showSmooth?'ON':'OFF';b.classList.toggle('on',A.showSmooth);draw();}
+function togBG(){
+  A.bgWhite=!A.bgWhite;
+  var b=document.getElementById('tog-bg');
+  b.textContent=A.bgWhite?'White':'Dark';
+  b.classList.toggle('on',!A.bgWhite);
+  drawRulers();
+  draw();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PATTERN CHART
+// ═══════════════════════════════════════════════════════════════════════════
+function drawPatternChart(){
+  var pc=document.getElementById('pat'),cx=pc.getContext('2d');
+  var W=pc.width,H=pc.height,ox=W/2,oy=H/2,R=Math.min(W,H)/2-7;
+  cx.fillStyle='#06090f';cx.fillRect(0,0,W,H);
+  for(var rv=0.25;rv<=1;rv+=0.25){cx.beginPath();cx.arc(ox,oy,R*rv,0,Math.PI*2);cx.strokeStyle='rgba(30,58,95,0.7)';cx.lineWidth=1;cx.stroke();}
+  cx.strokeStyle='rgba(30,58,95,0.5)';cx.lineWidth=1;
+  for(var a=0;a<360;a+=45){var rad=(a-90)*Math.PI/180;cx.beginPath();cx.moveTo(ox,oy);cx.lineTo(ox+R*Math.cos(rad),oy+R*Math.sin(rad));cx.stroke();}
+  var minG=-20,maxG=10;
+  function plotPat(gFn,col){
+    cx.beginPath();
+    for(var a=-180;a<=180;a++){var g=gFn(a),norm=Math.max(0,(g-minG)/(maxG-minG)),rad=(a-90)*Math.PI/180,rr=R*norm;if(a===-180)cx.moveTo(ox+rr*Math.cos(rad),oy+rr*Math.sin(rad));else cx.lineTo(ox+rr*Math.cos(rad),oy+rr*Math.sin(rad));}
+    cx.closePath();cx.strokeStyle=col;cx.lineWidth=1.5;cx.stroke();
+  }
+  plotPat(azGain,'rgb(0,212,255)');plotPat(elGain,'rgb(0,255,157)');
+  cx.fillStyle='rgba(0,212,255,0.5)';cx.font='7px Share Tech Mono';cx.textAlign='center';
+  cx.fillText('Az',ox+16,oy-3);cx.fillStyle='rgba(0,255,157,0.5)';cx.fillText('El',ox+16,oy+8);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TEMPLATE & UTILS
+// ═══════════════════════════════════════════════════════════════════════════
+function loadTpl(){
+  clearAll(true);
+  var W=cv.width,H=cv.height;
+  // At 1px=5cm, 1m = 20px. Build a realistic office floor ~40m x 28m = 800x560px
+  // If canvas is smaller, scale down proportionally
+  var PPM = Math.round(1/A.scale); // pixels per metre
+  var FM = PPM; // 1m in pixels
+
+  // Floor plan: 40m wide x 28m tall office
+  var FW = 40*FM, FH = 28*FM;
+  var ox = Math.round((W/2 - FW/2) / GRID) * GRID;
+  var oy = Math.round((H/2 - FH/2) / GRID) * GRID;
+  // clamp to canvas
+  ox = Math.max(GRID, ox); oy = Math.max(GRID, oy);
+
+  // Outer walls (heavy — concrete perimeter)
+  A.walls.push(
+    {x1:ox,      y1:oy,      x2:ox+FW,   y2:oy,      mat:'heavy'},
+    {x1:ox+FW,   y1:oy,      x2:ox+FW,   y2:oy+FH,   mat:'heavy'},
+    {x1:ox+FW,   y1:oy+FH,   x2:ox,      y2:oy+FH,   mat:'heavy'},
+    {x1:ox,      y1:oy+FH,   x2:ox,      y2:oy,      mat:'heavy'}
+  );
+
+  // Internal walls (light — drywall partitions)
+  // Corridor down the middle: at 14m from top = 14*FM
+  var CY = oy + 14*FM;
+  A.walls.push(
+    // Horizontal corridor wall top
+    {x1:ox,          y1:CY, x2:ox+24*FM,  y2:CY, mat:'light'},
+    {x1:ox+28*FM,     y1:CY, x2:ox+FW,    y2:CY, mat:'light'},
+    // Horizontal corridor wall bottom (2m wide corridor = corridor at CY, rooms below)
+    {x1:ox,          y1:CY+4*FM, x2:ox+FW, y2:CY+4*FM, mat:'light'},
+    // Vertical partitions — rooms along top (8m wide each)
+    {x1:ox+8*FM,  y1:oy,   x2:ox+8*FM,  y2:CY, mat:'light'},
+    {x1:ox+16*FM, y1:oy,   x2:ox+16*FM, y2:CY, mat:'light'},
+    {x1:ox+24*FM, y1:oy,   x2:ox+24*FM, y2:CY, mat:'light'},
+    {x1:ox+32*FM, y1:oy,   x2:ox+32*FM, y2:CY, mat:'light'},
+    // Vertical partitions — rooms along bottom (10m wide each)
+    {x1:ox+10*FM, y1:CY+4*FM, x2:ox+10*FM, y2:oy+FH, mat:'light'},
+    {x1:ox+20*FM, y1:CY+4*FM, x2:ox+20*FM, y2:oy+FH, mat:'light'},
+    {x1:ox+30*FM, y1:CY+4*FM, x2:ox+30*FM, y2:oy+FH, mat:'light'}
+  );
+
+  // Doors in corridor walls
+  A.doors.push(
+    {x1:ox+4*FM,  y1:CY, x2:ox+6*FM,  y2:CY},
+    {x1:ox+12*FM, y1:CY, x2:ox+14*FM, y2:CY},
+    {x1:ox+20*FM, y1:CY, x2:ox+22*FM, y2:CY},
+    {x1:ox+4*FM,  y1:CY+4*FM, x2:ox+6*FM,  y2:CY+4*FM},
+    {x1:ox+14*FM, y1:CY+4*FM, x2:ox+16*FM, y2:CY+4*FM},
+    {x1:ox+24*FM, y1:CY+4*FM, x2:ox+26*FM, y2:CY+4*FM}
+  );
+
+  // Obstacles
+  A.obstacles.push(
+    {x1:ox+FM,    y1:oy+FM,    x2:ox+3*FM,  y2:oy+5*FM,  type:'server',   h:OBSTYPES.server.h},
+    {x1:ox+33*FM, y1:CY+5*FM,  x2:ox+38*FM, y2:oy+FH-FM, type:'cabinet',  h:OBSTYPES.cabinet.h},
+    {x1:ox+22*FM, y1:oy+2*FM,  x2:ox+24*FM, y2:oy+6*FM,  type:'pillar',   h:OBSTYPES.pillar.h},
+    {x1:ox+22*FM, y1:oy+8*FM,  x2:ox+24*FM, y2:oy+12*FM, type:'pillar',   h:OBSTYPES.pillar.h}
+  );
+
+  document.getElementById('inst').style.display='none';
+  draw();
+}
+
+function clearAll(silent){
+  A.walls=[];A.doors=[];A.obstacles=[];A.cells=[];
+  A.dlMap=null;A.ulMap=null;A.tputMap=null;A.ulTputMap=null;A.ok=false;
+  A.sel=null;A.selType=null;cellN=1;
+  // Also clear floor plan overlay
+  if(!silent){ FP.img=null; FP.base64=null; document.getElementById('fp-controls').style.display='none'; document.getElementById('upload-lbl').innerHTML='&#x1F4C2; Click to upload floor plan'; }
+  updCellList();showProps();
+  document.getElementById('inst').style.display='';
+  ['m-pct','m-rsrp','m-tput','m-tpeak','m-exc','m-dead','m-mapl'].forEach(function(id){document.getElementById(id).textContent='--';});
+  document.getElementById('h-cov').textContent='0%';document.getElementById('h-cells').textContent='0';
+  document.getElementById('h-rsrp').textContent='--';document.getElementById('h-tput').textContent='--';
+  if(!silent)draw();
+}
+
+function exportRpt(){
+  if(!A.ok){alert('Run coverage computation first.');return;}
+
+  // ── Capture heatmap screenshot from canvas ───────────────────────────
+  var heatmapImg = cv.toDataURL('image/png');
+
+  // ── Collect all data ─────────────────────────────────────────────────
+  var now = new Date();
+  var dateStr = now.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  var timeStr = now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+  var scenario = (PL_PARAMS[A.rf.scenario]||PL_PARAMS.nlos_rtr).label;
+  var eirp = A.rf.pwr + 7 + 6 - A.rf.cable;
+  var eirpSC = (-5.153 + (A.rf.pwr-23) - A.rf.cable).toFixed(2);
+
+  // Metrics
+  function gv(id){ return document.getElementById(id)?document.getElementById(id).textContent:'—'; }
+  var cov   = gv('m-pct');
+  var rsrp  = gv('m-rsrp');
+  var tput  = gv('m-tput');
+  var tpeak = gv('m-tpeak');
+  var exc   = gv('m-exc');
+  var dead  = gv('m-dead');
+  var mapl  = gv('m-mapl');
+  var tdd   = gv('m-tdd');
+
+  // Coverage quality colour
+  function covColour(pct){ var v=parseFloat(pct); return v>=95?'#00cc66':v>=80?'#ff9900':v>=60?'#ffcc00':'#cc3300'; }
+  function rsrpColour(r){ var v=parseFloat(r); return v>=-93?'#00cc66':v>=-101?'#ff9900':v>=-107?'#ffcc00':'#cc3300'; }
+  function deadColour(d){ var v=parseFloat(d); return v<=5?'#00cc66':v<=15?'#ff9900':v<=30?'#ffcc00':'#cc3300'; }
+
+  // Cell rows
+  var cellRows = A.cells.map(function(c,i){
+    return '<tr style="border-bottom:1px solid #e8edf2">'
+      +'<td style="padding:8px 12px;font-family:monospace;color:#1a3a5c;font-weight:600">'+c.id+'</td>'
+      +'<td style="padding:8px 12px">'+(c.x*A.scale).toFixed(1)+' m</td>'
+      +'<td style="padding:8px 12px">'+(c.y*A.scale).toFixed(1)+' m</td>'
+      +'<td style="padding:8px 12px">'+c.h.toFixed(1)+' m</td>'
+      +'<td style="padding:8px 12px">'+c.az+'°</td>'
+      +'</tr>';
+  }).join('');
+
+  // Wall summary
+  var wallCounts = {};
+  A.walls.forEach(function(w){ wallCounts[w.mat]=(wallCounts[w.mat]||0)+1; });
+  var wallRows = Object.keys(wallCounts).map(function(m){
+    var wm = WMATS[m]||WMATS.light;
+    return '<tr style="border-bottom:1px solid #e8edf2">'
+      +'<td style="padding:6px 12px">'+wm.label+'</td>'
+      +'<td style="padding:6px 12px;font-family:monospace">'+wallCounts[m]+'</td>'
+      +'<td style="padding:6px 12px;font-family:monospace;color:#cc3300">−'+wm.loss+' dB</td>'
+      +'</tr>';
+  }).join('');
+
+  // Obstacle summary
+  var obsCounts = {};
+  A.obstacles.forEach(function(o){ obsCounts[o.type]=(obsCounts[o.type]||0)+1; });
+  var obsRows = Object.keys(obsCounts).map(function(t){
+    var ot = OBSTYPES[t]||OBSTYPES.server;
+    return '<tr style="border-bottom:1px solid #e8edf2">'
+      +'<td style="padding:6px 12px">'+ot.label+'</td>'
+      +'<td style="padding:6px 12px;font-family:monospace">'+obsCounts[t]+'</td>'
+      +'<td style="padding:6px 12px;font-family:monospace;color:#cc3300">−'+ot.loss+' dB</td>'
+      +'<td style="padding:6px 12px;font-family:monospace">'+ot.h+' m</td>'
+      +'</tr>';
+  }).join('');
+
+  // MCS reference table
+  var mcsRows = [
+    ['CQI 15','−84 dBm','256QAM','1,432 Mbps','Excellent'],
+    ['CQI 14','−93 dBm','256QAM','1,216 Mbps','Very Good'],
+    ['CQI 13','−95 dBm','256QAM','1,125 Mbps','Good'],
+    ['CQI 12','−97 dBm','64QAM', '1,023 Mbps','Good'],
+    ['CQI 11','−99 dBm','64QAM', '931 Mbps',  'Fair'],
+    ['CQI 10','−101 dBm','64QAM','842 Mbps',  'Fair'],
+    ['CQI 9', '−104 dBm','64QAM','730 Mbps',  'Poor'],
+    ['CQI 8', '−107 dBm','16QAM','643 Mbps',  'Poor'],
+  ].map(function(r){
+    var colMap={'Excellent':'#006633','Very Good':'#009944','Good':'#cc7700','Fair':'#cc9900','Poor':'#cc3300'};
+    return '<tr style="border-bottom:1px solid #e8edf2">'
+      +'<td style="padding:6px 10px;font-weight:600">'+r[0]+'</td>'
+      +'<td style="padding:6px 10px;font-family:monospace">'+r[1]+'</td>'
+      +'<td style="padding:6px 10px;font-family:monospace">'+r[2]+'</td>'
+      +'<td style="padding:6px 10px;font-family:monospace">'+r[3]+'</td>'
+      +'<td style="padding:6px 10px;color:'+colMap[r[4]]+';font-weight:600">'+r[4]+'</td>'
+      +'</tr>';
+  }).join('');
+
+  // ── Build HTML report ─────────────────────────────────────────────────
+  var html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5GSC-250 Coverage Report — ${dateStr}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#1a2a3a;background:#f4f7fa;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:1000px;margin:0 auto;background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.08)}
+  /* Header */
+  .header{background:linear-gradient(135deg,#0a1628 0%,#1a3a5c 100%);color:#fff;padding:28px 36px;display:flex;align-items:center;justify-content:space-between}
+  .header-logo{font-size:22px;font-weight:700;letter-spacing:2px;color:#00d4ff}
+  .header-logo span{color:#ffcc00}
+  .header-sub{font-size:10px;color:rgba(255,255,255,.6);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+  .header-meta{text-align:right;font-size:10px;color:rgba(255,255,255,.7);line-height:1.8}
+  .header-meta b{color:#fff}
+  /* Section */
+  .section{padding:24px 36px;border-bottom:1px solid #e8edf2}
+  .section:last-child{border-bottom:none}
+  .section-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#0a6888;border-bottom:2px solid #00d4ff;padding-bottom:6px;margin-bottom:16px;display:inline-block}
+  /* Metrics grid */
+  .metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .metric-card{background:#f4f7fa;border-radius:6px;padding:14px 16px;border-left:3px solid #00d4ff}
+  .metric-card.good{border-left-color:#00cc66;background:#f0fff6}
+  .metric-card.warn{border-left-color:#ff9900;background:#fffbf0}
+  .metric-card.bad {border-left-color:#cc3300;background:#fff4f0}
+  .metric-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#667788;margin-bottom:4px}
+  .metric-value{font-size:20px;font-weight:700;font-family:monospace;color:#1a2a3a}
+  .metric-value.good{color:#006633}
+  .metric-value.warn{color:#cc5500}
+  .metric-value.bad {color:#cc3300}
+  .metric-sub{font-size:9px;color:#889aaa;margin-top:2px}
+  /* Tables */
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{background:#f0f4f8;padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#445566;font-weight:600}
+  /* Params grid */
+  .params-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .param-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:11px}
+  .param-label{color:#667788}
+  .param-value{font-family:monospace;font-weight:600;color:#1a2a3a}
+  /* Heatmap */
+  .heatmap-wrap{background:#06090f;border-radius:6px;overflow:hidden;text-align:center;padding:8px}
+  .heatmap-wrap img{max-width:100%;border-radius:4px}
+  /* Legend */
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:#445566}
+  .legend-swatch{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+  /* Formula box */
+  .formula{background:#f0f4f8;border:1px solid #d0dce8;border-radius:4px;padding:10px 14px;font-family:monospace;font-size:11px;color:#1a3a5c;margin:8px 0}
+  /* Footer */
+  .footer{background:#f0f4f8;padding:14px 36px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#889aaa}
+  .footer a{color:#0a6888}
+  /* Print */
+  @media print{
+    body{background:#fff}
+    .page{box-shadow:none;max-width:100%}
+    .no-print{display:none}
+  }
+  @page{margin:15mm}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="header-logo">STE <span>5GSC-250</span></div>
+      <div class="header-sub">Indoor 5G Small Cell Coverage Planning Report</div>
+    </div>
+    <div class="header-meta">
+      <div><b>Date:</b> ${dateStr}</div>
+      <div><b>Time:</b> ${timeStr}</div>
+      <div><b>Band:</b> ${A.rf.band} / ${A.rf.bw} MHz</div>
+      <div><b>Cells:</b> ${A.cells.length} unit${A.cells.length!==1?'s':''}</div>
+    </div>
+  </div>
+
+  <!-- COVERAGE METRICS -->
+  <div class="section">
+    <div class="section-title">Coverage Metrics</div>
+    <div class="metrics-grid">
+      <div class="metric-card ${parseFloat(cov)>=95?'good':parseFloat(cov)>=80?'warn':'bad'}">
+        <div class="metric-label">Coverage</div>
+        <div class="metric-value ${parseFloat(cov)>=95?'good':parseFloat(cov)>=80?'warn':'bad'}">${cov}</div>
+        <div class="metric-sub">% floor area served</div>
+      </div>
+      <div class="metric-card ${parseFloat(rsrp)>=-93?'good':parseFloat(rsrp)>=-101?'warn':'bad'}">
+        <div class="metric-label">Avg DL RSRP</div>
+        <div class="metric-value ${parseFloat(rsrp)>=-93?'good':parseFloat(rsrp)>=-101?'warn':'bad'}">${rsrp}</div>
+        <div class="metric-sub">Average signal strength</div>
+      </div>
+      <div class="metric-card good">
+        <div class="metric-label">Avg DL Throughput</div>
+        <div class="metric-value good">${tput}</div>
+        <div class="metric-sub">Average data rate</div>
+      </div>
+      <div class="metric-card good">
+        <div class="metric-label">Peak DL Throughput</div>
+        <div class="metric-value good">${tpeak}</div>
+        <div class="metric-sub">Best-case data rate</div>
+      </div>
+      <div class="metric-card ${parseFloat(exc)>=50?'good':parseFloat(exc)>=25?'warn':'bad'}">
+        <div class="metric-label">Excellent Zone</div>
+        <div class="metric-value ${parseFloat(exc)>=50?'good':parseFloat(exc)>=25?'warn':'bad'}">${exc}</div>
+        <div class="metric-sub">RSRP ≥ −84 dBm (CQI15)</div>
+      </div>
+      <div class="metric-card ${parseFloat(dead)<=5?'good':parseFloat(dead)<=15?'warn':'bad'}">
+        <div class="metric-label">Dead Zones</div>
+        <div class="metric-value ${parseFloat(dead)<=5?'good':parseFloat(dead)<=15?'warn':'bad'}">${dead}</div>
+        <div class="metric-sub">No service areas</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">MAPL (CQI15)</div>
+        <div class="metric-value">${mapl}</div>
+        <div class="metric-sub">Max allowed path loss</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">TDD Frame</div>
+        <div class="metric-value" style="font-size:13px">${tdd}</div>
+        <div class="metric-sub">DL/UL time split</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEATMAP -->
+  <div class="section">
+    <div class="section-title">Coverage Heatmap (DL RSRP)</div>
+    <div class="heatmap-wrap">
+      <img src="${heatmapImg}" alt="Coverage Heatmap">
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch" style="background:rgb(220,20,20)"></div>≥ −84 dBm — Excellent (CQI15)</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:rgb(255,80,0)"></div>−84 to −93 dBm — Very Good</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:rgb(255,165,0)"></div>−93 to −99 dBm — Good</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:rgb(220,220,0)"></div>−99 to −103 dBm — Fair</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:rgb(30,180,30)"></div>−103 to −107 dBm — Poor</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:rgb(0,80,200)"></div>&lt; −107 dBm — Marginal</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#e8e8e8;border:1px dashed #aaa"></div>Blank — No Service</div>
+    </div>
+  </div>
+
+  <!-- RF CONFIGURATION + CELL TABLE -->
+  <div class="section">
+    <div class="params-grid">
+      <div>
+        <div class="section-title">RF Configuration</div>
+        <div class="param-row"><span class="param-label">Device</span><span class="param-value">5GSC-250 (Blinq PCW-400i)</span></div>
+        <div class="param-row"><span class="param-label">NR Band</span><span class="param-value">${A.rf.band} — ${A.rf.freq} GHz</span></div>
+        <div class="param-row"><span class="param-label">Channel BW</span><span class="param-value">${A.rf.bw} MHz</span></div>
+        <div class="param-row"><span class="param-label">Tx Power/port</span><span class="param-value">${A.rf.pwr} dBm</span></div>
+        <div class="param-row"><span class="param-label">Antenna Gain</span><span class="param-value">7 dBi (8-port)</span></div>
+        <div class="param-row"><span class="param-label">Total EIRP (4T)</span><span class="param-value">${eirp} dBm</span></div>
+        <div class="param-row"><span class="param-label">EIRP per Subcarrier</span><span class="param-value">${eirpSC} dBm</span></div>
+        <div class="param-row"><span class="param-label">Cable Loss</span><span class="param-value">${A.rf.cable} dB</span></div>
+        <div class="param-row"><span class="param-label">MIMO Mode</span><span class="param-value">${A.rf.mimo}</span></div>
+        <div class="param-row"><span class="param-label">TDD Frame</span><span class="param-value">${A.rf.tdd}</span></div>
+        <div class="param-row"><span class="param-label">DL Ratio</span><span class="param-value">${(A.rf.dlRatio*100).toFixed(0)}%</span></div>
+        <div class="param-row"><span class="param-label">UL Ratio</span><span class="param-value">${(A.rf.ulRatio*100).toFixed(0)}%</span></div>
+        <div class="param-row"><span class="param-label">Fade Margin</span><span class="param-value">${A.rf.fade} dB (${A.rf.fade===10.3?'90%':A.rf.fade===8.3?'85%':A.rf.fade===6.7?'80%':'custom'} reliability)</span></div>
+        <div class="param-row"><span class="param-label">Interference Margin</span><span class="param-value">${A.rf.im} dB</span></div>
+        <div class="param-row"><span class="param-label">Channel Scenario</span><span class="param-value">${scenario}</span></div>
+        <div class="param-row"><span class="param-label">Floor Scale</span><span class="param-value">1 px = ${(A.scale*100).toFixed(1)} cm</span></div>
+      </div>
+      <div>
+        <div class="section-title">Placed Cells (${A.cells.length})</div>
+        <table>
+          <tr><th>ID</th><th>X Pos</th><th>Y Pos</th><th>Height</th><th>Orient</th></tr>
+          ${cellRows||'<tr><td colspan="5" style="padding:12px;color:#aaa;text-align:center">No cells placed</td></tr>'}
+        </table>
+        ${A.walls.length>0?`
+        <div class="section-title" style="margin-top:20px">Wall Materials</div>
+        <table>
+          <tr><th>Material</th><th>Count</th><th>RF Loss</th></tr>
+          ${wallRows}
+        </table>`:''}
+        ${A.obstacles.length>0?`
+        <div class="section-title" style="margin-top:20px">Obstacles</div>
+        <table>
+          <tr><th>Type</th><th>Count</th><th>RF Loss</th><th>Height</th></tr>
+          ${obsRows}
+        </table>`:''}
+      </div>
+    </div>
+  </div>
+
+  <!-- PATH LOSS MODEL -->
+  <div class="section">
+    <div class="section-title">Path Loss Model — WINNER II NLOS Room-to-Room</div>
+    <p style="font-size:11px;color:#445566;margin-bottom:10px">Source: <b>PC-400i_Link_budgets_24oct2025.xlsx</b> · 3GPP TR 38.901 Indoor Hotspot</p>
+    <div class="formula">PL(dB) = 20 · log₁₀(d) + 46.4 + 20 · log₁₀(f_GHz) + X · n_walls</div>
+    <div style="font-size:11px;color:#445566;line-height:2;margin-top:8px">
+      <b>At 3.6 GHz:</b> PL = 20 · log₁₀(d) + 57.53 + wall_loss &nbsp;|&nbsp;
+      <b>Light wall:</b> 5 dB &nbsp;|&nbsp;
+      <b>Heavy wall:</b> 12 dB &nbsp;|&nbsp;
+      <b>Door reduction:</b> 7 dB
+    </div>
+  </div>
+
+  <!-- MCS REFERENCE TABLE -->
+  <div class="section">
+    <div class="section-title">DL MCS Reference — 4×4 MIMO, 100 MHz (from Link Budget)</div>
+    <table>
+      <tr><th>CQI</th><th>Min RSRP</th><th>Modulation</th><th>Throughput</th><th>Quality</th></tr>
+      ${mcsRows}
+    </table>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>STE 5GSC-250 Indoor Planning Tool &nbsp;·&nbsp; WINNER II Path Loss Model &nbsp;·&nbsp; Link Budget: PC-400i_Link_budgets_24oct2025.xlsx</div>
+    <div class="no-print"><button onclick="window.print()" style="padding:5px 14px;background:#0a6888;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">🖨 Print / Save PDF</button></div>
+    <div>${dateStr} ${timeStr}</div>
+  </div>
+
+</div>
+</body>
+</html>`;
+
+  // Open in new tab
+  var win = window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════
+resize();
+drawPatternChart();
+drawRulers();
+document.getElementById('pk-wall').style.display='block';
+</script>
+</body>
+</html>
